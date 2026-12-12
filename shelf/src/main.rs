@@ -249,6 +249,11 @@ fn main() {
     if olo_kit::instance::forward(APP_ID, &args) {
         return;
     }
+    // (The Dock's file and login item, from before the Shelf had its
+    // name, taken over first.)
+    if let Err(e) = file::move_from_dock() {
+        tracing::warn!("couldn't take over the Dock's file and login item: {e}");
+    }
     // Its file read before the window opens (its edge, and its depth
     // from the icons' size): the first start keeps the starter apps.
     let file = match file::load() {

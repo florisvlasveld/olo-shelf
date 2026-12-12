@@ -238,3 +238,75 @@ Each icon:
   "1__-Default". An installed web app has the entry Chrome writes, and
   Olo's own web apps are named by app_server, so only a page opened as
   an app by hand shows it.
+
+## On Floris's fork
+
+The Shelf is offered upstream as pull request
+[#49](https://github.com/benmyles/olo/pull/49), branch `shelf`. The
+fork's `dock` branch is `shelf` with one commit on top, for what only
+the fork has:
+
+- **The move from the Dock.** The Shelf was the Dock until 2026-12-12.
+  As it starts, it moves `dock.json` to `shelf.json` (unless there is
+  one already) and removes the login item `olo-dock.desktop`
+  (`file::move_from_dock`); Preferences reads `dock.json` until then.
+  The package's second program, `olo-dock`, starts `olo-shelf` with the
+  same arguments, for a login item from before the rename and for a
+  Dock running when an upgrade replaces its file. It goes once this
+  computer runs the Shelf.
+- **`tools/dev/fork-sync`**, and a pre-commit hook that formats only the
+  lines a commit adds or changes, so upstream's lines stay as upstream
+  has them.
+- **`tools/dev/sweep-target`**, which removes the builds cargo keeps
+  after replacing them. This computer's disk fills up without it.
+
+### Keeping up with upstream
+
+Four kinds of branch keep the fork and upstream (`origin`,
+benmyles/olo) apart:
+
+- **`main`** on the fork is upstream's `main`, unchanged. Nothing is
+  committed on it.
+- **One branch for each pull request** to upstream, made from
+  `origin/main` and holding only its own change, so upstream can merge it
+  as it is. `shelf` is one. Merged ones are deleted.
+- **`dock`**: `shelf` and the fork's own commit, rebased onto `shelf` at
+  each sync (`git config olo.dock-base shelf`), and onto `origin/main`
+  once upstream has merged the Shelf. A change asked for in the pull
+  request's review is made on `shelf` and reaches `dock` at the next
+  sync. (The branch keeps the Dock's name: renaming it means pushing a
+  new branch to the fork and deleting `dock` there.)
+- **`local`**: `origin/main` with each open pull request's branch and
+  `dock` merged in. This computer builds and runs it. It is made again
+  at each sync, so nothing is committed on it directly.
+
+New work starts on a branch from `origin/main` when it may go upstream,
+and on `dock` when it is only for Floris's Olo. This checkout's git
+config lists the branches mixed into `local` besides `dock` (`git config
+--get-all olo.mix`), and has `rerere` on, so a conflict resolved at one
+sync is resolved the same way at the next.
+
+To sync with upstream:
+
+1. `tools/dev/fork-sync`. It fetches both remotes, says which branches
+   upstream has merged (`git config --unset olo.mix BRANCH`) and which
+   no longer merge cleanly (rebase those onto `origin/main`, `shelf`
+   too), rebases `dock`, and makes `local` again. It needs a clean
+   working tree, so stash an uncommitted change first and bring it back
+   after. Git's "Auto-merging FILE" lines name files both sides changed.
+   They aren't conflicts: `fork-sync` stops at a conflict and says so.
+2. Build `local` in release (look at `df` first: docs/AGENT-NOTES.md has
+   how much room it takes), run the Shelf's tests and the tests of what
+   changed, and look at the Shelf in a test desktop. Run
+   `tools/dev/sweep-target --remove` after each build and test run.
+3. `git push fork origin/main:main`, then `git push --force-with-lease
+   fork dock` and `local`, one at a time (the pre-push hook takes one
+   commit a push), and each rebased pull request branch (the push
+   updates its pull request).
+4. Install the build on the desktop with `olo-session upgrade build`.
+
+Deskbar's tray offers upstream's releases from GitHub. Installing one
+replaces the build of `local` with upstream's, which has no Shelf, so
+decline it. Preferences ▸ About Olo ▸ Use Fork can't point the session
+at the fork instead: it needs releases on the fork, and the fork
+publishes none.

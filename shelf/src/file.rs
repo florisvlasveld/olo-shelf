@@ -7,7 +7,7 @@
 //! file is the Shelf's own, out of app_server's settings, so an app that
 //! is off adds nothing to app_server's protocol.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -183,6 +183,26 @@ pub fn path() -> PathBuf {
     olo_xdg::config_dir().join("shelf.json")
 }
 
+/// The Shelf was the Dock until 2026-12-12, with `dock.json` and the
+/// login item `olo-dock.desktop`. Moves the file to the Shelf's name
+/// (unless the Shelf has one of its own) and takes the old login item
+/// away: the Shelf writes its own as its file says (`set_login`). Run
+/// before the file is read.
+pub fn move_from_dock() -> std::io::Result<()> {
+    move_from_dock_in(&olo_xdg::config_dir(), &autostart_dir())
+}
+
+fn move_from_dock_in(config: &Path, autostart: &Path) -> std::io::Result<()> {
+    let (old, new) = (config.join("dock.json"), config.join("shelf.json"));
+    if old.is_file() && !new.exists() {
+        std::fs::rename(&old, &new)?;
+    }
+    match std::fs::remove_file(autostart.join("olo-dock.desktop")) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
 /// What `shelf.json` says: None if there is none yet (the Shelf's first
 /// start). A file that can't be read as one is left as it is, and the
 /// Shelf starts from the defaults. Reads a file: on a worker.
@@ -252,5 +272,29 @@ mod tests {
         assert_eq!(file.kept, [Item::Ours("olo-tracker".into()), Item::Spacer, Item::Entry("org.gnome.Maps".into()), Item::SmallSpacer, Item::Spacer]);
         let again: ShelfFile = serde_json::from_str(&serde_json::to_string(&file).expect("written")).expect("read back");
         assert_eq!(again, file);
+    }
+
+    /// A Dock from before the rename leaves `dock.json` and a login item
+    /// that starts `olo-dock`. The Shelf takes the file over, so the
+    /// person's kept apps and settings survive the upgrade, and the old
+    /// login item goes, so only one item starts the Shelf at login. A
+    /// file of the Shelf's own is never overwritten by an old one.
+    #[test]
+    fn the_docks_file_and_login_item_move_to_the_shelf() {
+        let root = crate::test_dir::new("olo-shelf-move");
+        let (config, autostart) = (root.path().join("olo"), root.path().join("autostart"));
+        std::fs::create_dir_all(&config).unwrap();
+        std::fs::create_dir_all(&autostart).unwrap();
+        std::fs::write(config.join("dock.json"), r#"{"edge": "left"}"#).unwrap();
+        std::fs::write(autostart.join("olo-dock.desktop"), "[Desktop Entry]\nExec=olo-dock\n").unwrap();
+        move_from_dock_in(&config, &autostart).unwrap();
+        let moved = std::fs::read_to_string(config.join("shelf.json")).unwrap();
+        let gone = (!config.join("dock.json").exists(), !autostart.join("olo-dock.desktop").exists());
+        std::fs::write(config.join("dock.json"), r#"{"edge": "right"}"#).unwrap();
+        move_from_dock_in(&config, &autostart).unwrap();
+        let kept = std::fs::read_to_string(config.join("shelf.json")).unwrap();
+        assert_eq!(moved, r#"{"edge": "left"}"#);
+        assert_eq!(gone, (true, true));
+        assert_eq!(kept, moved, "the Shelf's own file stays");
     }
 }
