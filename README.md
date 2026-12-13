@@ -50,8 +50,14 @@ an older Olo may misbehave with a newer one.
   Tracker onto the Shelf to keep it there.
 - Right-click an icon for its windows, Keep on Shelf and Quit.
 - Right-click the separator or an end of the panel for the Shelf's own
-  menu: Magnification, Icon Size, Position on Screen, Add Spacer, Hide
-  Automatically, Animation and Quit Shelf.
+  menu: Magnification, Icon Size, Tilt Other Apps’ Icons, Position on
+  Screen, Add Spacer, Hide Automatically, Animation and Quit Shelf.
+- Tilt Other Apps’ Icons stands other programs' icons (web apps,
+  Flatpaks, AppImages) at the angle Olo's own icons stand at: each
+  becomes a thick tile leaning back, with its edge showing and an
+  outline, as Olo draws Chrome and Slack. Olo's own icons stay as they
+  are. It's off until you turn it on, and the Flat icon set, whose icons
+  face straight on, leaves every icon as it is.
 - Quit Shelf turns the Shelf off, and it no longer starts at login.
   Start it again from Other Applications ▸ Accessories in Deskbar's Olo
   menu to turn it back on.
@@ -73,6 +79,9 @@ The Shelf runs beside Olo's own programs and can't change them:
   launchers started it. When the Shelf starts an app whose windows
   report a different id from its desktop entry (an AppImage, some Chrome
   apps), its windows get an icon of their own beside the kept one.
+- **Only the Shelf tilts icons.** With Tilt Other Apps’ Icons on,
+  Deskbar, Tracker and the rest of Olo still show other programs' icons
+  as the programs ship them.
 - **The Trash needs a newer Olo for drops.** With Olo v2026.12.13 and
   older, the Trash opens in Tracker but takes no dropped files and has
   no Empty Trash. Olo's `main` let Tracker take both requests from

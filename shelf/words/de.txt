@@ -47,3 +47,6 @@ Regal
 
 Spacer
 Abstandhalter
+
+Tilt Other Apps’ Icons
+Symbole anderer Programme neigen

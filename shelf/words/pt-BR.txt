@@ -47,3 +47,6 @@ Estante
 
 Spacer
 Espaçador
+
+Tilt Other Apps’ Icons
+Inclinar os ícones de outros aplicativos

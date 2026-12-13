@@ -187,11 +187,14 @@ pub struct ShelfFile {
     pub speed: Speed,
     /// How long after the pointer leaves it the Shelf hides.
     pub hide_after_ms: u32,
+    /// Other programs' icons stand at the angle Olo's own stand at
+    /// (`tilted`). Off unless the person turns it on.
+    pub tilt_icons: bool,
 }
 
 impl Default for ShelfFile {
     fn default() -> Self {
-        ShelfFile { shown: false, kept: Vec::new(), folders: Vec::new(), edge: Edge::Bottom, size: 48, magnification: Magnification::Medium, autohide: false, speed: Speed::Fast, hide_after_ms: 250 }
+        ShelfFile { shown: false, kept: Vec::new(), folders: Vec::new(), edge: Edge::Bottom, size: 48, magnification: Magnification::Medium, autohide: false, speed: Speed::Fast, hide_after_ms: 250, tilt_icons: false }
     }
 }
 
@@ -362,6 +365,17 @@ mod tests {
         assert_eq!(file.kept, [Item::Ours("olo-tracker".into()), Item::Spacer, Item::Entry("org.gnome.Maps".into()), Item::SmallSpacer, Item::Spacer]);
         let again: ShelfFile = serde_json::from_str(&serde_json::to_string(&file).expect("written")).expect("read back");
         assert_eq!(again, file);
+    }
+
+    /// A file written before the Shelf could tilt other programs' icons
+    /// reads with them as they are; turned on, it's kept as on.
+    #[test]
+    fn tilting_icons_is_off_until_turned_on() {
+        let old: ShelfFile = serde_json::from_str(r#"{"shown": true, "size": 48}"#).expect("an older Shelf file");
+        assert!(!old.tilt_icons);
+        let on = ShelfFile { tilt_icons: true, ..old };
+        let again: ShelfFile = serde_json::from_str(&serde_json::to_string(&on).expect("written")).expect("read back");
+        assert!(again.tilt_icons);
     }
 
     /// The Shelf built into a fork of Olo leaves `~/.config/olo/shelf.json`

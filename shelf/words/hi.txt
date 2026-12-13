@@ -47,3 +47,6 @@ Shelf
 
 Spacer
 स्पेसर
+
+Tilt Other Apps’ Icons
+दूसरे ऐप के आइकन तिरछे करें

@@ -14,6 +14,7 @@
 //! draws only then and while something moves under the pointer. At rest
 //! nothing runs.
 
+mod angle;
 mod apps;
 mod catch;
 mod file;
@@ -21,6 +22,7 @@ mod layout;
 #[cfg(test)]
 #[path = "../../../tools/dev/test_dir.rs"]
 mod test_dir;
+mod tilted;
 mod view;
 mod words;
 

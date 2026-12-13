@@ -47,3 +47,6 @@ Shelf
 
 Spacer
 スペーサー
+
+Tilt Other Apps’ Icons
+その他のアプリのアイコンを傾ける

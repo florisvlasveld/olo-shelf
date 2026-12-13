@@ -47,3 +47,6 @@ Shelf
 
 Spacer
 间隔
+
+Tilt Other Apps’ Icons
+倾斜其他应用程序的图标

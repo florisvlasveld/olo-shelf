@@ -47,3 +47,6 @@ Mensola
 
 Spacer
 Spaziatore
+
+Tilt Other Apps’ Icons
+Inclina le icone delle altre applicazioni

@@ -47,3 +47,6 @@ Shelf
 
 Spacer
 스페이서
+
+Tilt Other Apps’ Icons
+다른 프로그램의 아이콘 기울이기

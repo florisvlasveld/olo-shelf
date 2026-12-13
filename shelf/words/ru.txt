@@ -47,3 +47,6 @@ Shelf
 
 Spacer
 Промежуток
+
+Tilt Other Apps’ Icons
+Наклонять значки других приложений

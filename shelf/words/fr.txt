@@ -47,3 +47,6 @@ Shelf
 
 Spacer
 Espace
+
+Tilt Other Apps’ Icons
+Incliner les icônes des autres applications

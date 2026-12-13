@@ -47,3 +47,6 @@ Estante
 
 Spacer
 Separador
+
+Tilt Other Apps’ Icons
+Inclinar los iconos de otras aplicaciones

@@ -125,6 +125,22 @@ Each icon:
 - **Icons:** found with `olo_xdg::find_icon` at the device size and
   drawn with `icons::paint`, one texture pixel to one device pixel, and
   kept per scale.
+- **Other programs' icons, tilted:** off by default. With Tilt Other
+  Apps’ Icons on, an icon that isn't one of Olo's drawings (a web app's,
+  a Flatpak's, an AppImage's) stands at the angle Olo's own stand at,
+  made as Olo makes its own takes on Chrome's, Slack's and Telegram's
+  marks (Olo's docs/ICONS.md, "Other people's marks"). The program's
+  picture is the face of a thick tile. Its front plane rises 1 in 8, half
+  the angle of Olo's other icons, so the mark isn't bent. Its edge shows
+  to the left and above in the face's own colours, the side darker and
+  the top lighter. An outline in the icon set's ink goes round it, and a
+  soft shadow lies under it from 48 pixels. A mark with little to it,
+  such as Slack's four pieces, stands on a white tile, as Olo's Slack
+  does. Each icon set draws the edge and outline its own way (BeOS's
+  black outline and flat faces with no shadow, Aqua's soft blue
+  outline); in Flat, whose icons face straight on, nothing is tilted and
+  the menu item is greyed out. Each picture is made for the exact size it
+  shows at, as the Shelf's own icons are.
 - **Displays:** one Shelf, on the main display when it starts. Every
   other display has a clear strip one point deep along the same edge
   (`catch::Catcher`); the pointer pushed against it for 0.3 s moves the
@@ -191,7 +207,9 @@ Each icon:
 ## Where the code goes
 
 - The crate `shelf` in `shelf/`, using `olo-kit`, `olo-protocol`,
-  `olo-xdg`, `olo-files`, `olo-folder-view` and `olo-appimage`.
+  `olo-xdg`, `olo-files`, `olo-folder-view`, `olo-appimage` and
+  `olo-sync`, and `image` (for the tilted icons' pictures, as Olo's kit
+  makes its own).
   `tools/build` copies it into a checkout of an Olo release as
   `apps/shelf`, where Olo's workspace picks it up through its `apps/*`
   glob.
@@ -224,14 +242,20 @@ Each icon:
    it leaves.
 9. **Displays:** one Shelf, on the display the pointer pushes against.
 10. **Settings:** in the Shelf's own menu (Magnification, Icon Size,
-    Position on Screen, Hide Automatically and Animation), kept in
-    `shelf.json`; the Shelf follows the file.
+    Tilt Other Apps’ Icons, Position on Screen, Hide Automatically and
+    Animation), kept in `shelf.json`; the Shelf follows the file.
 11. **Folders:** a click shows a menu of the folder's newest files, then
     Open in Tracker.
 12. **Spacers:** among the kept apps, an icon's width or half of it, as
     macOS's spacer and small spacer, which macOS offers only through its
     `defaults` command. Added from an app's menu or the Shelf's, moved by
     dragging, taken out by dragging them off or by Remove Spacer.
+13. **Other programs' icons** are shown as the programs ship them unless
+    the person turns on Tilt Other Apps’ Icons. The tilt copies Olo's
+    hand-drawn marks closely, but a program's picture isn't drawn for
+    it: one already drawn in 3D, or with a shadow of its own, comes out
+    doubly so. Only the Shelf tilts them: a separate program can't change
+    how Deskbar or Tracker draw icons.
 
 ## Known problems
 

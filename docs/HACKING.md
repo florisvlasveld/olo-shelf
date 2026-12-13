@@ -77,9 +77,11 @@ a fix to the Shelf for the newest one.
 ## Testing
 
 `tools/build TAG --test` runs the Shelf's tests: the layout's geometry,
-its file and login item, the apps it reads, and the layout review of
-the Shelf along each edge (`the_shelf_passes_the_layout_review_along_
-each_edge`).
+its file and login item, the apps it reads, the tilted icons' pictures
+(`angle::tests`: within the square, leaning 1 in 8, the edge above and
+to the left, a sparse mark on its tile, each set's manner), and the
+layout review of the Shelf along each edge
+(`the_shelf_passes_the_layout_review_along_each_edge`).
 
 To look at it, start a headless test desktop from the checkout with
 Olo's `tools/dev/tsession`, never on your own desktop. Its folder must
@@ -194,8 +196,9 @@ choices behind it.
   each window. A folder's has Open in Tracker and Remove from Shelf; the
   Trash's, Open and Empty Trash. The separators and the panel's ends
   open the Shelf's own menu: Magnification (Off, Small, Medium, Large),
-  Icon Size, Position on Screen (Left, Bottom, Right), Add Spacer, Hide
-  Automatically, Animation (Off, Fast, Normal, Slow) and Quit Shelf.
+  Icon Size, Tilt Other Apps’ Icons, Position on Screen (Left, Bottom,
+  Right), Add Spacer, Hide Automatically, Animation (Off, Fast, Normal,
+  Slow) and Quit Shelf.
 - **Drags.** An icon dragged along the Shelf moves among the kept apps
   (or the kept folders), and a running app nobody kept is kept where it
   lands. Dragged well off the panel it is lifted: a drag of the
@@ -230,14 +233,40 @@ choices behind it.
   and asks there, with the same alert as its own Empty Trash. Both calls
   run on a thread of their own, and the menu item is there only with an
   Olo that has them (`olo_tracker_trash`).
+- **Tilted icons** (`tilted.rs`, `angle.rs`). With Tilt Other Apps’
+  Icons on (`tilt_icons`), an app's icon that isn't one of Olo's
+  drawings is drawn from a picture the Shelf makes. `angle::stand` makes
+  it, pure pixels, as Olo's `tools/dev/markicons` draws Chrome's and
+  Slack's: the box round the program's art fills the face of a tile 47
+  units square on Olo's 64 grid (a sparse mark, covering under 0.6 of
+  its box, goes on Olo's white tile first); its edge, 4.2 units up and
+  to the left, takes the colour of the face it is the edge of, darker
+  at the side and lighter on top, turning at the corner that comes
+  forward; an outline of Olo's weight (`svg::line`) goes round it all;
+  the whole leans 1 in 8 about column 34; a level shadow lies under it
+  from 48 pixels. It is worked out at two to four times the size
+  (`worked_at`) and averaged down. `tilted::picture` keeps one picture an
+  icon set, size and icon, and asks a worker for one it lacks; the
+  worker renders the program's picture once for all the sizes asked
+  together (at most 512 pixels, `olo_xdg::load_icon_in`), makes each
+  (about 3 ms, measured at 32 to 160 pixels), and has what was drawn without it
+  drawn again (`repaint_unfinished`). An icon that turns out to be one
+  of Olo's drawings (`olo_xdg::has_own_icon`, or found among them:
+  `svg::is_own`) is `Tilted::Ours` and drawn as Olo draws it. The icon
+  set's manner (`angle::Manner`: its outline's ink and how much of it
+  shows, flat faces, a shadow or none) is read from its
+  `recolour.txt`. The Flat set (`tilted::angled_set`) tilts nothing.
+  Magnified sizes are asked for ahead with the rest (`ask_bitmaps`), and
+  a press asks for the drag's picture, which `tilted::drag_picture`
+  makes from the tilted one, faded as the kit's drags are.
 - **Hiding automatically.** The Shelf slides out of sight 0.25 s after
   the pointer leaves it (`hide_after_ms`) and comes back when the
   pointer reaches the edge by it, at the Animation speed (Fast, 0.12 s,
   by default). An open menu, a press or a drag keeps it out.
 - **On disk.** `~/.config/shelf/shelf.json` (`file::ShelfFile`:
   `shown`, `kept`, `folders`, `edge`, `size`, `magnification`,
-  `autohide`, `speed`, `hide_after_ms`) is written whole on a worker and
-  watched, so an edit by hand shows at once. Started with no file, it
+  `autohide`, `speed`, `hide_after_ms`, `tilt_icons`) is written whole
+  on a worker and watched, so an edit by hand shows at once. Started with no file, it
   writes one that is on and keeps the starter set (Tracker, Terminal,
   Chrome, Mail, Calendar, To-Do and Preferences, each if installed).
   The login item `~/.config/autostart/shelf.desktop` (`OnlyShowIn=Olo;`)

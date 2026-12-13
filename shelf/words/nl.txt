@@ -47,3 +47,6 @@ Plank
 
 Spacer
 Tussenruimte
+
+Tilt Other Apps’ Icons
+Pictogrammen van andere apps kantelen

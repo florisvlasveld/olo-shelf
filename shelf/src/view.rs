@@ -35,6 +35,7 @@ use crate::{
     apps::{self, FileApp, Item, Known, Space},
     file::{self, Edge, Magnification, ShelfFile, Speed},
     layout::{self, Cell, Shape, Turn},
+    tilted::{self, Tilted},
     words,
 };
 
@@ -459,6 +460,13 @@ impl ShelfView {
         v
     }
 
+    /// Whether `tile`'s icon is drawn tilted, if it is another program's
+    /// (`tilted`): an app's, with Tilt Other Apps’ Icons on, in an icon
+    /// set whose icons stand at an angle.
+    fn tilts(&self, tile: &Tile) -> bool {
+        self.file.tilt_icons && tile.kind == Kind::App && tilted::angled_set()
+    }
+
     fn known(&self) -> Known<'_> {
         Known { entries: &self.entries, files: &self.files }
     }
@@ -835,6 +843,10 @@ impl ShelfView {
             tip::pressed(cx, format!("shelf:{}", tiles[t].key));
             self.quiet = true;
             self.press = Some(Press { key: tiles[t].key.clone(), at });
+            // (The picture a drag of it would carry, asked for ahead.)
+            if self.tilts(&tiles[t]) {
+                let _ = tilted::picture(&tiles[t].icon, tilted::drag_size(self.file.size(), cx.scale_factor()).1);
+            }
             cx.invalidate();
         }
     }
@@ -902,7 +914,12 @@ impl ShelfView {
         let tiles = self.tiles();
         let Some(tile) = tiles.iter().find(|t| t.key == key) else { return };
         let rest = self.file.size();
-        let icon = dnd::picture(cx, &tile.icon, rest, None, point(px(rest / 2.0), px(rest / 2.0)));
+        let hotspot = point(px(rest / 2.0), px(rest / 2.0));
+        // (Tilted, if it's drawn so; one of Olo's drawings as Olo has it.)
+        let icon = match self.tilts(tile).then(|| tilted::drag_picture(&tile.icon, rest, cx.scale_factor(), hotspot)) {
+            Some(Some(picture)) => Some(picture),
+            _ => dnd::picture(cx, &tile.icon, rest, None, hotspot),
+        };
         let drag = OutgoingDrag { types: vec![(LIFTED.to_owned(), Arc::from(key.as_bytes()))], copy: false, move_: true, ask: false, icon };
         self.lifted = Some(key);
         dnd::start(cx, drag, Msg::Lifted);
@@ -1169,6 +1186,10 @@ impl ShelfView {
         Menu::new(words::of("Shelf"))
             .submenu(amounts)
             .submenu(sizes)
+            .item(words::of("Tilt Other Apps’ Icons"), "tilt-icons")
+            .checked(f.tilt_icons)
+            // (Not in the Flat icon set, whose icons face straight on.)
+            .enabled(tilted::angled_set())
             .submenu(edges)
             .item(words::of("Add Spacer"), "add-spacer")
             .separator()
@@ -1192,6 +1213,7 @@ impl ShelfView {
             }
             // (At the kept apps' end: moved from there by a drag.)
             "add-spacer" => self.file.kept.push(Item::Spacer),
+            "tilt-icons" => self.file.tilt_icons = !self.file.tilt_icons,
             // (Off until it is started again: the app quits once the file
             // is written.)
             "quit-shelf" => self.file.shown = false,
@@ -1352,15 +1374,21 @@ impl ShelfView {
     fn ask_bitmaps(&mut self, tiles: &[Tile], rest: f32) {
         let Some(mag) = self.file.magnified() else { return };
         let scale = olo_kit::scale_factor();
-        let key = style::key(&(tiles.iter().map(|t| &t.icon).collect::<Vec<_>>(), rest.to_bits(), mag.to_bits(), scale.to_bits()));
+        let tilts: Vec<bool> = tiles.iter().map(|t| self.tilts(t)).collect();
+        let key = style::key(&(tiles.iter().map(|t| &t.icon).collect::<Vec<_>>(), &tilts, rest.to_bits(), mag.to_bits(), scale.to_bits()));
         if key == self.asked {
             return;
         }
         self.asked = key;
-        for t in tiles {
+        for (t, tilt) in tiles.iter().zip(tilts) {
             let mut s = rest;
             while s <= mag + 0.01 {
-                let _ = icons::bitmap(&t.icon, (s * scale).round() as u32);
+                let px = (s * scale).round() as u32;
+                if tilt {
+                    let _ = tilted::picture(&t.icon, px);
+                } else {
+                    let _ = icons::bitmap(&t.icon, px);
+                }
                 s += layout::MAG_STEP;
             }
         }
@@ -1453,6 +1481,8 @@ struct Scene {
     /// would open with, or the Trash something would go to.
     lit: Option<String>,
     menu: Option<String>,
+    /// Other programs' icons are drawn tilted (`ShelfView::tilts`).
+    tilt: bool,
 }
 
 impl Scene {
@@ -1466,7 +1496,7 @@ impl Scene {
             (self.turn.edge as u8, self.turn.depth.to_bits()),
             self.pointer.map(f32::to_bits),
             (self.mag.key(), self.slide.key()),
-            (&self.pressed, self.drag.as_ref().map(|d| (&d.key, d.x.to_bits(), d.y.to_bits())), &self.lit, &self.menu),
+            (&self.pressed, self.drag.as_ref().map(|d| (&d.key, d.x.to_bits(), d.y.to_bits())), &self.lit, &self.menu, self.tilt),
             (p.panel_background, p.panel_text, p.unread, p.drop_shadow, p.shine, olo_kit::scale_factor().to_bits()),
         ))
     }
@@ -1559,7 +1589,7 @@ impl Scene {
             if matches!(tile.kind, Kind::Spacer(_)) {
                 spacer_outline(g, at, d.trash);
             } else {
-                paint_icon(g, at, at, &tile.icon, Look::Plain);
+                paint_icon(g, at, at, &tile.icon, Look::Plain, self.tilt && tile.kind == Kind::App);
             }
         }
     }
@@ -1582,7 +1612,7 @@ impl Scene {
             style::selection_plate(g, icon, &p);
         }
         let look = if self.pressed.as_deref() == Some(tile.key.as_str()) || self.menu.as_deref() == Some(tile.key.as_str()) { Look::Pressed } else { Look::Plain };
-        paint_icon(g, icon, at_rest, &tile.icon, look);
+        paint_icon(g, icon, at_rest, &tile.icon, look, self.tilt && tile.kind == Kind::App);
         // Running: a dot between it and the screen's edge, in the panel's
         // ink, in the quieter ink when all its windows are minimized
         // (never green: health's). Starting: the same dot, pulsing until
@@ -1622,14 +1652,38 @@ enum Look {
     Pressed,
 }
 
-/// Icon `name` in `b`, from the bitmap made for its size. One magnified
-/// whose bitmap is still being made is drawn at its size at rest
-/// meanwhile (in `at_rest`), never scaled: a texture pixel to a device
-/// pixel.
-fn paint_icon(g: &mut Painter, b: Bounds<Pixels>, at_rest: Bounds<Pixels>, name: &str, look: Look) {
+/// Icon `name` in `b`, from the bitmap made for its size: another
+/// program's tilted if `tilt` (`tilted`). One magnified whose bitmap is
+/// still being made is drawn at its size at rest meanwhile (in
+/// `at_rest`), never scaled: a texture pixel to a device pixel.
+fn paint_icon(g: &mut Painter, b: Bounds<Pixels>, at_rest: Bounds<Pixels>, name: &str, look: Look, tilt: bool) {
     let scale = g.scale_factor();
     let want = (f32::from(b.size.width) * scale).round() as u32;
     let rest_px = (f32::from(at_rest.size.width) * scale).round() as u32;
+    let pressed = olo_kit::hsla(0.0, 0.0, 0.62, 1.0);
+    if tilt {
+        let (mut picture, mut at) = (tilted::picture(name, want), b);
+        if matches!(picture, Tilted::Loading) && want != rest_px {
+            match tilted::picture(name, rest_px) {
+                ready @ Tilted::Ready(_) => {
+                    g.paint_unfinished();
+                    (picture, at) = (ready, at_rest);
+                }
+                Tilted::Ours => picture = Tilted::Ours,
+                _ => {}
+            }
+        }
+        match picture {
+            Tilted::Ready(img) => return tilted::draw(g, at, img, matches!(look, Look::Pressed).then_some(pressed)),
+            Tilted::Loading => return g.paint_unfinished(),
+            Tilted::Missing => {
+                icons::paint(g, b, "application");
+                return;
+            }
+            // (One of Olo's drawings: as Olo draws it.)
+            Tilted::Ours => {}
+        }
+    }
     let b = if want != rest_px && icons::bitmap(name, want).is_none() && icons::bitmap(name, rest_px).is_some() {
         g.paint_unfinished();
         at_rest
@@ -1638,7 +1692,7 @@ fn paint_icon(g: &mut Painter, b: Bounds<Pixels>, at_rest: Bounds<Pixels>, name:
     };
     let drawn = match look {
         Look::Plain => icons::paint(g, b, name),
-        Look::Pressed => icons::paint_tinted(g, b, name, olo_kit::hsla(0.0, 0.0, 0.62, 1.0)),
+        Look::Pressed => icons::paint_tinted(g, b, name, pressed),
     };
     if !drawn {
         icons::paint(g, b, "application");
@@ -1986,6 +2040,7 @@ impl View for ShelfView {
             drag: self.drag.clone(),
             lit: self.dropping.as_ref().and_then(|d| d.lit()).map(str::to_owned),
             menu: self.menu.clone(),
+            tilt: self.file.tilt_icons && tilted::angled_set(),
         };
         let key = scene.key();
         div().relative().size_full().child(canvas(move |g, _| scene.paint(g)).paint_key(key).absolute().inset_0()).child(
@@ -2125,6 +2180,7 @@ mod tests {
                 drag: None,
                 lit: None,
                 menu: None,
+                tilt: false,
             };
             let (w, h) = turn.size(along);
             let options = olo_kit::WindowOptions::new("Shelf", w, h).no_panel();
