@@ -32,8 +32,10 @@ Olo you run (Preferences ▸ About Olo shows its version).
    shelf/install.sh
    ```
 
-3. Start Shelf from Deskbar's applications menu. From then on it starts
-   when you log in.
+3. Start Shelf from Deskbar's Olo menu, under Other Applications ▸
+   Accessories (Deskbar's Applications menu lists only Olo's own
+   programs), or run `shelf` in Terminal. From then on it starts when
+   you log in.
 
 When you upgrade Olo, install the Shelf built for the new release. The
 Shelf's releases follow Olo's within about six hours. A Shelf built for
@@ -51,7 +53,8 @@ an older Olo may misbehave with a newer one.
   menu: Magnification, Icon Size, Position on Screen, Add Spacer, Hide
   Automatically, Animation and Quit Shelf.
 - Quit Shelf turns the Shelf off, and it no longer starts at login.
-  Start it from the applications menu to turn it on again.
+  Start it again from Other Applications ▸ Accessories in Deskbar's Olo
+  menu to turn it back on.
 
 The Shelf keeps its apps and settings in `~/.config/shelf/shelf.json`.
 If you ran the Shelf from a fork of Olo that had it built in, the

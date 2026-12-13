@@ -271,8 +271,8 @@ fn main() {
         }
         Some(f) => f,
         None => {
-            // (Started with no file of its own, from the applications
-            // menu or by hand: the person asked for it.)
+            // (Started with no file of its own, from Deskbar's Olo menu
+            // or by hand: the person asked for it.)
             let f = ShelfFile { shown: true, kept: apps::starters(), ..ShelfFile::default() };
             if let Err(e) = file::save(&f) {
                 tracing::warn!("couldn't write {}: {e}", file::path().display());

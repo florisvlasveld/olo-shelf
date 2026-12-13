@@ -245,7 +245,7 @@ choices behind it.
   It is there while `shown` is true and gone while it is false. Quit
   Shelf writes `"shown": false` and removes it, and the Shelf quits when
   it reads the file. A start without `--at-login` (Deskbar's
-  applications menu, a terminal) turns a Shelf that was quit back on; a
+  Olo menu, a terminal) turns a Shelf that was quit back on; a
   start from the login item with `shown` false ends there. The Shelf
   mends its login item as it starts if it was lost or left behind. A
   file and login item left by the Shelf that was built into a fork of

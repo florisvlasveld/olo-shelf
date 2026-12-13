@@ -305,8 +305,8 @@ pub fn login_item() -> PathBuf {
 }
 
 /// The argument the login item starts the Shelf with. A start without
-/// it was asked for by the person (Deskbar's applications menu, a
-/// terminal), and turns a Shelf that was quit back on.
+/// it was asked for by the person (Deskbar's Olo menu, a terminal), and
+/// turns a Shelf that was quit back on.
 pub const AT_LOGIN: &str = "--at-login";
 
 /// Whether the Shelf starts at login. Looks at a file: on a worker.
