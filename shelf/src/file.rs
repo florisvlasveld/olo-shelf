@@ -8,9 +8,10 @@
 
 use std::path::{Path, PathBuf};
 
+use olo_kit::SharedString;
 use serde::{Deserialize, Serialize};
 
-use crate::apps::Item;
+use crate::{apps::Item, words};
 
 /// The screen's edge the Shelf is along.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -25,12 +26,21 @@ pub enum Edge {
 impl Edge {
     pub const ALL: [Edge; 3] = [Edge::Left, Edge::Bottom, Edge::Right];
 
-    /// Its menu item's words and command.
-    pub fn item(self) -> (&'static str, &'static str) {
+    /// Its menu item's command.
+    pub fn command(self) -> &'static str {
         match self {
-            Edge::Left => ("Left", "edge:left"),
-            Edge::Bottom => ("Bottom", "edge:bottom"),
-            Edge::Right => ("Right", "edge:right"),
+            Edge::Left => "edge:left",
+            Edge::Bottom => "edge:bottom",
+            Edge::Right => "edge:right",
+        }
+    }
+
+    /// Its menu item's words, in the person's language.
+    pub fn words(self) -> SharedString {
+        match self {
+            Edge::Left => words::of("Left"),
+            Edge::Bottom => words::of("Bottom"),
+            Edge::Right => words::of("Right"),
         }
     }
 
@@ -76,13 +86,23 @@ impl Speed {
         })
     }
 
-    /// Its menu item's words and command.
-    pub fn item(self) -> (&'static str, &'static str) {
+    /// Its menu item's command.
+    pub fn command(self) -> &'static str {
         match self {
-            Speed::Off => ("Off", "speed:off"),
-            Speed::Fast => ("Fast", "speed:fast"),
-            Speed::Normal => ("Normal", "speed:normal"),
-            Speed::Slow => ("Slow", "speed:slow"),
+            Speed::Off => "speed:off",
+            Speed::Fast => "speed:fast",
+            Speed::Normal => "speed:normal",
+            Speed::Slow => "speed:slow",
+        }
+    }
+
+    /// Its menu item's words, in the person's language.
+    pub fn words(self) -> SharedString {
+        match self {
+            Speed::Off => words::of("Off"),
+            Speed::Fast => words::of("Fast"),
+            Speed::Normal => words::of("Normal"),
+            Speed::Slow => words::of("Slow"),
         }
     }
 }
@@ -115,19 +135,32 @@ impl Magnification {
         Some(((size * thirds / 6.0).round() * 2.0).min(128.0))
     }
 
-    /// Its menu item's words and command.
-    pub fn item(self) -> (&'static str, &'static str) {
+    /// Its menu item's command.
+    pub fn command(self) -> &'static str {
         match self {
-            Magnification::Off => ("Off", "magnify:off"),
-            Magnification::Small => ("Small", "magnify:small"),
-            Magnification::Medium => ("Medium", "magnify:medium"),
-            Magnification::Large => ("Large", "magnify:large"),
+            Magnification::Off => "magnify:off",
+            Magnification::Small => "magnify:small",
+            Magnification::Medium => "magnify:medium",
+            Magnification::Large => "magnify:large",
+        }
+    }
+
+    /// Its menu item's words, in the person's language.
+    pub fn words(self) -> SharedString {
+        match self {
+            Magnification::Off => words::of("Off"),
+            Magnification::Small => words::of("Small"),
+            Magnification::Medium => words::of("Medium"),
+            Magnification::Large => words::of("Large"),
         }
     }
 }
 
-/// The icon sizes the Shelf's menu offers: words, points.
-pub const SIZES: [(&str, u32); 3] = [("Small", 32), ("Medium", 48), ("Large", 64)];
+/// The icon sizes the Shelf's menu offers: their words, in the person's
+/// language, and their points.
+pub fn sizes() -> [(SharedString, u32); 3] {
+    [(words::of("Small"), 32), (words::of("Medium"), 48), (words::of("Large"), 64)]
+}
 
 /// `shelf.json`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

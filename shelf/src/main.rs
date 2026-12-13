@@ -22,6 +22,7 @@ mod layout;
 #[path = "../../../tools/dev/test_dir.rs"]
 mod test_dir;
 mod view;
+mod words;
 
 use std::time::Duration;
 

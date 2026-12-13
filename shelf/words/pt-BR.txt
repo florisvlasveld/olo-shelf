@@ -1,0 +1,49 @@
+# Shelf for Olo: its own words in Portuguese, Brazil (pt-BR), in the format of Olo's
+# catalogs: the English, then the translation, blocks apart by an empty
+# line. The words the Shelf shares with Olo's own programs (Open, Quit,
+# Empty Trash…) are in Olo's catalogs.
+
+Add Spacer
+Adicionar espaçador
+
+Animation
+Animação
+
+Bottom
+Embaixo
+
+Half Width
+Meia largura
+
+Hide Automatically
+Ocultar automaticamente
+
+Icon Size
+Tamanho dos ícones
+
+Keep on Shelf
+Manter na Estante
+
+Magnification
+Ampliação
+
+Normal
+Normal
+
+Position on Screen
+Posição na tela
+
+Quit Shelf
+Sair da Estante
+
+Remove from Shelf
+Remover da Estante
+
+Remove Spacer
+Remover espaçador
+
+Shelf
+Estante
+
+Spacer
+Espaçador

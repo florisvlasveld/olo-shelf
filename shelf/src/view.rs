@@ -35,6 +35,7 @@ use crate::{
     apps::{self, FileApp, Item, Known, Space},
     file::{self, Edge, Magnification, ShelfFile, Speed},
     layout::{self, Cell, Shape, Turn},
+    words,
 };
 
 /// What an icon's menu (and an agent) can do to it, by command.
@@ -537,7 +538,7 @@ impl ShelfView {
         for (i, item) in self.file.kept.iter().enumerate() {
             // (Keyed by its place: spacers are all alike.)
             if let Some(space) = item.space() {
-                out.push(Tile { kept: Some(i), ..Tile::place(format!("spacer:{i}"), Kind::Spacer(space), "Spacer".to_owned(), "") });
+                out.push(Tile { kept: Some(i), ..Tile::place(format!("spacer:{i}"), Kind::Spacer(space), words::of("Spacer").to_string(), "") });
                 continue;
             }
             let key = item.key();
@@ -561,7 +562,7 @@ impl ShelfView {
             let name = path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned());
             out.push(Tile::place(format!("folder:{}", path.display()), Kind::Folder(i, path.clone()), name, "folder"));
         }
-        out.push(Tile::place("trash".to_owned(), Kind::Trash, "Trash".to_owned(), if self.trash_full { "trash-full" } else { "trash-empty" }));
+        out.push(Tile::place("trash".to_owned(), Kind::Trash, words::of("Trash").to_string(), if self.trash_full { "trash-full" } else { "trash-empty" }));
         out
     }
 
@@ -1000,7 +1001,7 @@ impl ShelfView {
             m = m.item(f.name.clone(), format!("file:{i}")).icon(f.icon);
         }
         if files.is_empty() {
-            m = m.note("Empty");
+            m = m.note(words::of("Empty"));
         }
         m = m.separator().item(olo_kit::tracker::LABEL, olo_kit::tracker::COMMAND);
         self.folder_files = files.into_iter().map(|f| f.path).collect();
@@ -1089,23 +1090,28 @@ impl ShelfView {
     fn tile_menu(&self, tile: &Tile) -> Menu {
         match tile.kind {
             Kind::Folder(..) => {
-                return Menu::new(&tile.name).item(olo_kit::tracker::LABEL, olo_kit::tracker::COMMAND).separator().item("Remove from Shelf", "unkeep").separator().submenu(self.shelf_menu());
+                return Menu::new(&tile.name)
+                    .item(olo_kit::tracker::LABEL, olo_kit::tracker::COMMAND)
+                    .separator()
+                    .item(words::of("Remove from Shelf"), "unkeep")
+                    .separator()
+                    .submenu(self.shelf_menu());
             }
             Kind::Trash => {
-                let menu = Menu::new(&tile.name).item("Open", "open").separator();
+                let menu = Menu::new(&tile.name).item(words::of("Open"), "open").separator();
                 // (Emptied by Tracker, which asks first: an Olo whose Tracker
                 // takes the request, `olo_tracker_trash`.)
-                let menu = if cfg!(olo_tracker_trash) { menu.item("Empty Trash", "empty-trash").enabled(self.trash_full).separator() } else { menu };
+                let menu = if cfg!(olo_tracker_trash) { menu.item(words::of("Empty Trash"), "empty-trash").enabled(self.trash_full).separator() } else { menu };
                 return menu.submenu(self.shelf_menu());
             }
             Kind::Spacer(space) => {
                 return Menu::new(&tile.name)
-                    .item("Full Width", "full-width")
+                    .item(words::of("Full Width"), "full-width")
                     .checked(space == Space::Full)
-                    .item("Half Width", "half-width")
+                    .item(words::of("Half Width"), "half-width")
                     .checked(space == Space::Half)
                     .separator()
-                    .item("Remove Spacer", "unkeep")
+                    .item(words::of("Remove Spacer"), "unkeep")
                     .separator()
                     .submenu(self.shelf_menu());
             }
@@ -1123,57 +1129,54 @@ impl ShelfView {
         let item = self.item(tile);
         // (Not running: Open, as macOS's Dock says.)
         m = match tile.running() {
-            true => m.item("New Window", "new-window"),
-            false => m.item("Open", "open"),
+            true => m.item(words::of("New Window"), "new-window"),
+            false => m.item(words::of("Open"), "open"),
         }
         .enabled(item.is_some())
         .separator();
         m = match tile.kept {
             // (A spacer after it.)
-            Some(_) => m.item("Remove from Shelf", "unkeep").item("Add Spacer", "spacer-after"),
-            None => m.item("Keep on Shelf", "keep").enabled(item.is_some()),
+            Some(_) => m.item(words::of("Remove from Shelf"), "unkeep").item(words::of("Add Spacer"), "spacer-after"),
+            None => m.item(words::of("Keep on Shelf"), "keep").enabled(item.is_some()),
         };
         let file = item.as_ref().and_then(|i| self.known().file_of(i));
         m = m.item(olo_kit::tracker::LABEL, olo_kit::tracker::COMMAND).enabled(file.is_some());
         // (The Shelf's own menu, here too: with no app running that it
         // doesn't keep, there's no separator to open it on.)
-        m.separator().submenu(self.shelf_menu()).separator().item("Quit", "quit").enabled(tile.running())
+        m.separator().submenu(self.shelf_menu()).separator().item(words::of("Quit"), "quit").enabled(tile.running())
     }
 
     /// The Shelf's own menu (on the panel between icons): how it looks and
     /// behaves.
     fn shelf_menu(&self) -> Menu {
         let f = &self.file;
-        let mut sizes = Menu::new("Icon Size");
-        for (words, points) in file::SIZES {
-            sizes = sizes.item(words, format!("size:{points}")).checked(f.size == points);
+        let mut sizes = Menu::new(words::of("Icon Size"));
+        for (said, points) in file::sizes() {
+            sizes = sizes.item(said, format!("size:{points}")).checked(f.size == points);
         }
-        let mut amounts = Menu::new("Magnification");
+        let mut amounts = Menu::new(words::of("Magnification"));
         for m in Magnification::ALL {
-            let (words, cmd) = m.item();
-            amounts = amounts.item(words, cmd).checked(f.magnification == m);
+            amounts = amounts.item(m.words(), m.command()).checked(f.magnification == m);
         }
-        let mut speeds = Menu::new("Animation");
+        let mut speeds = Menu::new(words::of("Animation"));
         for s in Speed::ALL {
-            let (words, cmd) = s.item();
-            speeds = speeds.item(words, cmd).checked(f.speed == s);
+            speeds = speeds.item(s.words(), s.command()).checked(f.speed == s);
         }
-        let mut edges = Menu::new("Position on Screen");
+        let mut edges = Menu::new(words::of("Position on Screen"));
         for e in Edge::ALL {
-            let (words, cmd) = e.item();
-            edges = edges.item(words, cmd).checked(f.edge == e);
+            edges = edges.item(e.words(), e.command()).checked(f.edge == e);
         }
-        Menu::new("Shelf")
+        Menu::new(words::of("Shelf"))
             .submenu(amounts)
             .submenu(sizes)
             .submenu(edges)
-            .item("Add Spacer", "add-spacer")
+            .item(words::of("Add Spacer"), "add-spacer")
             .separator()
-            .item("Hide Automatically", "autohide")
+            .item(words::of("Hide Automatically"), "autohide")
             .checked(f.autohide)
             .submenu(speeds)
             .separator()
-            .item("Quit Shelf", "quit-shelf")
+            .item(words::of("Quit Shelf"), "quit-shelf")
     }
 
     /// Runs a command of the Shelf's own menu; false if it isn't one.
@@ -1193,13 +1196,13 @@ impl ShelfView {
             // is written.)
             "quit-shelf" => self.file.shown = false,
             _ => {
-                if let Some(e) = Edge::ALL.into_iter().find(|e| e.item().1 == cmd) {
+                if let Some(e) = Edge::ALL.into_iter().find(|e| e.command() == cmd) {
                     self.file.edge = e;
                 } else if let Some(points) = cmd.strip_prefix("size:").and_then(|s| s.parse::<u32>().ok()) {
                     self.file.size = points.clamp(32, 64);
-                } else if let Some(s) = cmd.strip_prefix("speed:").and_then(|s| Speed::ALL.into_iter().find(|v| v.item().1 == format!("speed:{s}"))) {
+                } else if let Some(s) = Speed::ALL.into_iter().find(|s| s.command() == cmd) {
                     self.file.speed = s;
-                } else if let Some(m) = Magnification::ALL.into_iter().find(|m| m.item().1 == cmd) {
+                } else if let Some(m) = Magnification::ALL.into_iter().find(|m| m.command() == cmd) {
                     self.file.magnification = m;
                 } else {
                     return false;

@@ -251,8 +251,8 @@ choices behind it.
   file and login item left by the Shelf that was built into a fork of
   Olo (`~/.config/olo/shelf.json`, `olo-shelf.desktop`) are taken over
   at the first start (`file::move_from_olo`).
-- **Agents.** Each icon is a button named for its app, folder or
-  "Trash". Its value gives its state ("running", "running, minimized",
+- **Agents.** Each icon is a button named for its app, its folder or
+  the Trash, in the person's language. Its value gives its state ("running", "running, minimized",
   "starting" or "not running", then "unread" and "kept"; "folder";
   "empty" or "full"; "spacer" or "small spacer") and its key. `View::command` takes an icon's
   commands as `CMD:KEY` (`open`, `new-window`, `keep`, `unkeep`,
@@ -260,6 +260,19 @@ choices behind it.
   takes a spacer out, `full-width` and `half-width` set its width), a window brought forward
   as `win:ID`, and the Shelf menu's commands, which `menu::offer` also
   lists.
+- **Words** (`words.rs`). Every word a person reads is handed over as
+  `words::of` with the English as a literal, where it is shown: a menu's
+  title and items, a tile's name. It looks the word up in the Shelf's
+  catalog for the language Olo is set to (`shelf/words/CODE.txt`, in the
+  format of Olo's catalogs, built into the program), and hands any other
+  word to the kit's `words::of`, which finds it in Olo's catalogs. A new
+  word goes into all 12 catalogs. `words::tests` reads the code for the
+  words handed over that way and fails for any word that neither the
+  Shelf's catalog nor Olo's has in some language, and for a catalog
+  entry the Shelf no longer shows. To see the Shelf in a language, start
+  it with `OLO_LANGUAGE=nl` (in a test desktop: `tsession run NAME
+  OLO_LANGUAGE=nl shelf`). Values for agents ("running", "kept") stay
+  English.
 - **At rest** the Shelf does nothing. app_server's events tell it of
   windows, workspaces and displays, inotify of its file and the Trash,
   and it draws only for them and while something moves.

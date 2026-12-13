@@ -183,10 +183,10 @@ Each icon:
   in pictures.
 - **Survives in-place reloads.** The kept list is on disk, so a
   restarted Shelf comes back as it was.
-- **Words** that the Shelf shares with Olo's own programs (Quit, New
-  Window, Open in Tracker) come out of Olo's catalogs, in the language
-  Olo is set to. The Shelf's own words stay English until it carries
-  catalogs of its own.
+- **Words** are in the language Olo is set to, in all of Olo's languages.
+  The words the Shelf shares with Olo's own programs (Quit, New Window,
+  Open in Tracker) come out of Olo's catalogs, and its own words (Keep on
+  Shelf, Magnification) out of catalogs of its own (HACKING.md, Words).
 
 ## Where the code goes
 

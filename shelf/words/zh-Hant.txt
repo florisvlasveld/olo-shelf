@@ -1,0 +1,49 @@
+# Shelf for Olo: its own words in Chinese, Traditional (zh-Hant), in the format of Olo's
+# catalogs: the English, then the translation, blocks apart by an empty
+# line. The words the Shelf shares with Olo's own programs (Open, Quit,
+# Empty Trash…) are in Olo's catalogs.
+
+Add Spacer
+加入間隔
+
+Animation
+動畫
+
+Bottom
+底部
+
+Half Width
+半寬
+
+Hide Automatically
+自動隱藏
+
+Icon Size
+圖示大小
+
+Keep on Shelf
+保留在應用架中
+
+Magnification
+放大
+
+Normal
+正常
+
+Position on Screen
+在螢幕上的位置
+
+Quit Shelf
+結束應用架
+
+Remove from Shelf
+從應用架中移除
+
+Remove Spacer
+移除間隔
+
+Shelf
+應用架
+
+Spacer
+間隔

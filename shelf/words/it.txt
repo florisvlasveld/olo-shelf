@@ -1,0 +1,49 @@
+# Shelf for Olo: its own words in Italian (it), in the format of Olo's
+# catalogs: the English, then the translation, blocks apart by an empty
+# line. The words the Shelf shares with Olo's own programs (Open, Quit,
+# Empty Trash…) are in Olo's catalogs.
+
+Add Spacer
+Aggiungi spaziatore
+
+Animation
+Animazione
+
+Bottom
+In basso
+
+Half Width
+Metà larghezza
+
+Hide Automatically
+Nascondi automaticamente
+
+Icon Size
+Dimensione icone
+
+Keep on Shelf
+Mantieni sulla Mensola
+
+Magnification
+Ingrandimento
+
+Normal
+Normale
+
+Position on Screen
+Posizione sullo schermo
+
+Quit Shelf
+Esci dalla Mensola
+
+Remove from Shelf
+Rimuovi dalla Mensola
+
+Remove Spacer
+Rimuovi spaziatore
+
+Shelf
+Mensola
+
+Spacer
+Spaziatore

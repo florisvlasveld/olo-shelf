@@ -181,7 +181,7 @@ impl Known<'_> {
                 _ if launchers::may_be(path) => (launcher::shown_name(&path.file_name().unwrap_or_default().to_string_lossy()), "application".to_owned()),
                 _ => (olo_appimage::name_of_file(path), "application".to_owned()),
             },
-            Item::Spacer | Item::SmallSpacer => ("Spacer".to_owned(), String::new()),
+            Item::Spacer | Item::SmallSpacer => (crate::words::of("Spacer").to_string(), String::new()),
         }
     }
 
