@@ -41,7 +41,7 @@ use crate::{
 const TILE_COMMANDS: [&str; 10] = ["open", "new-window", "keep", "unkeep", "quit", "empty-trash", "spacer-after", "full-width", "half-width", olo_kit::tracker::COMMAND];
 /// The type an icon dragged off the Shelf is offered as: its key. Only
 /// the Shelf takes it (back onto itself).
-const LIFTED: &str = "application/x-olo-shelf-icon";
+const LIFTED: &str = "application/x-shelf-icon";
 /// The most files a kept folder's menu lists, newest first.
 const FOLDER_FILES: usize = 20;
 /// How far a press moves before it is a drag.
@@ -65,7 +65,7 @@ pub enum Msg {
     Reloaded(Option<ShelfFile>),
     /// The launchers and AppImages the Shelf keeps, read.
     Resolved(Vec<(PathBuf, Option<FileApp>)>),
-    /// The launches Olo keeps as allowed changed (`launcher::trust_file`).
+    /// The launches Olo keeps as allowed changed (`apps::trust_file`).
     Trusted,
     /// A click on `key`'s icon, with Ctrl or Super held (`again`): a new
     /// window.
@@ -395,7 +395,7 @@ impl ShelfView {
         }) {
             watches.push(w);
         }
-        if let Some(w) = olo_kit::watch::watch([olo_xdg::launcher::trust_file()], {
+        if let Some(w) = olo_kit::watch::watch([apps::trust_file()], {
             let m = messenger.clone();
             move |_| {
                 m.send(Msg::Trusted);
@@ -515,6 +515,12 @@ impl ShelfView {
         std::thread::spawn(move || {
             if let Err(e) = file::save(&f) {
                 tracing::warn!("couldn't keep the Shelf's apps in {}: {e}", file::path().display());
+            }
+            // (Quit Shelf: it doesn't start at login either.)
+            if !f.shown
+                && let Err(e) = file::set_login(false)
+            {
+                tracing::warn!("couldn't remove the Shelf's login item: {e}");
             }
             app.send(crate::AppMsg::File(Box::new(f)));
         });
@@ -1086,7 +1092,11 @@ impl ShelfView {
                 return Menu::new(&tile.name).item(olo_kit::tracker::LABEL, olo_kit::tracker::COMMAND).separator().item("Remove from Shelf", "unkeep").separator().submenu(self.shelf_menu());
             }
             Kind::Trash => {
-                return Menu::new(&tile.name).item("Open", "open").separator().item("Empty Trash", "empty-trash").enabled(self.trash_full).separator().submenu(self.shelf_menu());
+                let menu = Menu::new(&tile.name).item("Open", "open").separator();
+                // (Emptied by Tracker, which asks first: an Olo whose Tracker
+                // takes the request, `olo_tracker_trash`.)
+                let menu = if cfg!(olo_tracker_trash) { menu.item("Empty Trash", "empty-trash").enabled(self.trash_full).separator() } else { menu };
+                return menu.submenu(self.shelf_menu());
             }
             Kind::Spacer(space) => {
                 return Menu::new(&tile.name)
@@ -1163,7 +1173,7 @@ impl ShelfView {
             .checked(f.autohide)
             .submenu(speeds)
             .separator()
-            .settings_item("shelf", "shelf-preferences")
+            .item("Quit Shelf", "quit-shelf")
     }
 
     /// Runs a command of the Shelf's own menu; false if it isn't one.
@@ -1177,12 +1187,11 @@ impl ShelfView {
                     self.show(cx);
                 }
             }
-            "shelf-preferences" => {
-                olo_kit::app_menu::open_settings("shelf");
-                return true;
-            }
             // (At the kept apps' end: moved from there by a drag.)
             "add-spacer" => self.file.kept.push(Item::Spacer),
+            // (Off until it is started again: the app quits once the file
+            // is written.)
+            "quit-shelf" => self.file.shown = false,
             _ => {
                 if let Some(e) = Edge::ALL.into_iter().find(|e| e.item().1 == cmd) {
                     self.file.edge = e;
@@ -1220,13 +1229,7 @@ impl ShelfView {
         match (&tile.kind, cmd) {
             (Kind::Folder(_, path), "open" | olo_kit::tracker::COMMAND) => in_tracker(path.clone()),
             (Kind::Trash, "open" | olo_kit::tracker::COMMAND) => in_tracker(olo_files::trash::trash_files()),
-            (Kind::Trash, "empty-trash") => {
-                std::thread::spawn(|| {
-                    if let Err(e) = olo_kit::tracker::empty_trash() {
-                        tracing::warn!("couldn't ask Tracker to empty the Trash: {e}");
-                    }
-                });
-            }
+            (Kind::Trash, "empty-trash") => empty_trash(),
             (Kind::Folder(..) | Kind::Spacer(_), "unkeep") => self.remove(&tile, cx),
             (Kind::Spacer(_), "full-width" | "half-width") => {
                 if let Some(i) = tile.kept {
@@ -1693,9 +1696,8 @@ impl View for ShelfView {
                 cx.work(file::load, Msg::Reloaded);
                 return;
             }
-            // Changed by hand, by Preferences (or by another Shelf): taken
-            // as it is. (Along another edge, the app opens the Shelf
-            // again there.)
+            // Changed by hand (or by another Shelf): taken as it is.
+            // (Along another edge, the app opens the Shelf again there.)
             Msg::Reloaded(f) => {
                 let Some(f) = f.filter(|f| *f != self.file) else { return };
                 olo_kit::proxy().send(crate::AppMsg::File(Box::new(f.clone())));
@@ -1810,8 +1812,10 @@ impl View for ShelfView {
         } else if offer.paths.is_empty() || offer.from_us {
             None
         } else if on.is_some_and(|t| t.kind == Kind::Trash) {
+            // (Moved by Tracker: an Olo whose Tracker takes the request,
+            // `olo_tracker_trash`. Without it, the Trash takes no files.)
             let trash = olo_files::trash::trash_dir();
-            offer.paths.iter().all(|p| p.is_absolute() && !p.starts_with(&trash)).then_some(Dropping::Trash)
+            (cfg!(olo_tracker_trash) && offer.paths.iter().all(|p| p.is_absolute() && !p.starts_with(&trash))).then_some(Dropping::Trash)
         } else if offer.paths.iter().all(|p| apps::keepable(p)) {
             Some(Dropping::Keep(self.place(&tiles, along, x, Section::Kept).0))
         } else if offer.paths.iter().all(|p| p.is_dir()) {
@@ -1885,11 +1889,7 @@ impl View for ShelfView {
             }
             self.save(cx);
         } else if dropped.target == "trash" {
-            std::thread::spawn(move || {
-                if let Err(e) = olo_kit::tracker::trash(&paths) {
-                    tracing::warn!("couldn't ask Tracker to move the dropped files to the Trash: {e}");
-                }
-            });
+            to_trash(paths);
         } else if let Some(key) = dropped.target.strip_prefix("open:") {
             let tiles = self.tiles();
             if let Some(handler) = tiles.iter().find(|t| t.key == key).and_then(|t| self.item(t)).and_then(|i| self.known().handler(&i)) {
@@ -2017,6 +2017,40 @@ impl View for ShelfView {
         )
     }
 }
+
+/// Moves `paths` to the Trash as Tracker's Move to Trash does, with
+/// Tracker's progress and its Undo (`olo_kit::tracker::trash`). Tracker
+/// waits until it has taken the request: on a worker.
+#[cfg(olo_tracker_trash)]
+fn to_trash(paths: Vec<PathBuf>) {
+    std::thread::spawn(move || {
+        if let Err(e) = olo_kit::tracker::trash(&paths) {
+            tracing::warn!("couldn't ask Tracker to move the dropped files to the Trash: {e}");
+        }
+    });
+}
+
+/// (An Olo whose Tracker can't take the request: the Trash takes no
+/// files, so nothing is dropped on it.)
+#[cfg(not(olo_tracker_trash))]
+fn to_trash(_paths: Vec<PathBuf>) {}
+
+/// Empty Trash, asked by Tracker over its window of the Trash
+/// (`olo_kit::tracker::empty_trash`). Nothing goes unless the person
+/// chooses Empty Trash there. On a worker.
+#[cfg(olo_tracker_trash)]
+fn empty_trash() {
+    std::thread::spawn(|| {
+        if let Err(e) = olo_kit::tracker::empty_trash() {
+            tracing::warn!("couldn't ask Tracker to empty the Trash: {e}");
+        }
+    });
+}
+
+/// (An Olo whose Tracker can't take the request: the Trash's menu has no
+/// Empty Trash.)
+#[cfg(not(olo_tracker_trash))]
+fn empty_trash() {}
 
 /// The surface's options: a layer surface along `file`'s edge of
 /// `output`.

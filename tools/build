@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Builds the Shelf inside a checkout of an Olo release, with Olo's own
+# toolchain, cargo settings and lock file (a separate Cargo project would
+# get none of them: Olo's root Cargo.toml swaps in its own copies of a
+# dozen crates and unifies features across its workspace).
+#
+#   tools/build TAG [--tree DIR] [--release] [--test] [--clippy]
+#
+# TAG    an Olo release tag, such as v2026.12.13.
+# DIR    where the checkout goes: work/olo-TAG in this repository unless
+#        given. A checkout there already is reused, its target folder
+#        too.
+#
+# The Olo source comes from $OLO_SRC when set (a local clone, shared with
+# it: no objects copied), else from GitHub (benmyles/olo, that tag
+# alone). Git LFS's files are left out: the Shelf needs none of them.
+#
+# What it does:
+#   1. Checks the tree out at TAG and applies patches/olo-shelf.patch,
+#      and patches/input-region.patch where that release lacks
+#      `WindowCx::set_input_region` (Olo pull request #65). Skipped while
+#      the tree is already at TAG with these same patches, so a rebuild
+#      after an edit compiles the Shelf alone.
+#   2. Copies shelf/ in as apps/shelf (with its files' times, so cargo
+#      rebuilds only what changed).
+#   3. Runs `cargo build -p shelf`, then `cargo test -p shelf` with
+#      --test and `cargo clippy -p shelf --all-targets` with --clippy.
+#      SHELF_OLO_TAG and SHELF_OLO_COMMIT name the release it is built for.
+#
+# Its last line names the program it built.
+set -euo pipefail
+
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+TAG="" TREE="" PROFILE=() TEST=0 CLIPPY=0
+while (($#)); do
+    case "$1" in
+        --tree) TREE=${2:?--tree needs a folder}; shift ;;
+        --release) PROFILE=(--release) ;;
+        --test) TEST=1 ;;
+        --clippy) CLIPPY=1 ;;
+        -h | --help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
+        -*) echo "build: unknown option $1" >&2; exit 2 ;;
+        *) [ -z "$TAG" ] || { echo "build: one tag only" >&2; exit 2; }; TAG=$1 ;;
+    esac
+    shift
+done
+[[ $TAG =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ ]] || { echo "usage: tools/build TAG [--tree DIR] [--release] [--test] [--clippy] (TAG: an Olo release tag, such as v2026.12.13)" >&2; exit 2; }
+TREE=${TREE:-$REPO/work/olo-$TAG}
+say() { echo "build: $*" >&2; }
+
+if [ ! -d "$TREE/.git" ]; then
+    mkdir -p "$(dirname "$TREE")"
+    if [ -n "${OLO_SRC:-}" ]; then
+        say "cloning $OLO_SRC into $TREE (shared)"
+        git clone -q --shared --no-checkout "$OLO_SRC" "$TREE"
+    else
+        say "fetching Olo $TAG from GitHub into $TREE"
+        git clone -q --depth 1 --branch "$TAG" --no-checkout https://github.com/benmyles/olo "$TREE"
+    fi
+fi
+if ! git -C "$TREE" rev-parse -q --verify "refs/tags/$TAG^{commit}" > /dev/null; then
+    git -C "$TREE" fetch -q --depth 1 origin tag "$TAG"
+fi
+
+STAMP="$TREE/.git/shelf-prepared"
+WANT="$TAG $(cat "$REPO"/patches/*.patch | sha256sum | cut -c1-16)"
+if [ "$(cat "$STAMP" 2> /dev/null)" != "$WANT" ]; then
+    rm -f "$STAMP"
+    GIT_LFS_SKIP_SMUDGE=1 git -C "$TREE" -c advice.detachedHead=false checkout -q -f --detach "$TAG"
+    git -C "$TREE" clean -q -fd
+    apply() {
+        git -C "$TREE" apply "$REPO/patches/$1" || { say "patches/$1 doesn't apply to Olo $TAG: Olo changed code the Shelf patches"; exit 1; }
+        say "applied patches/$1"
+    }
+    apply olo-shelf.patch
+    if ! grep -q 'pub fn set_input_region' "$TREE/crates/interface/src/window.rs"; then
+        apply input-region.patch
+    fi
+    echo "$WANT" > "$STAMP"
+fi
+
+rm -rf "$TREE/apps/shelf"
+cp -a "$REPO/shelf" "$TREE/apps/shelf"
+
+export SHELF_OLO_TAG=$TAG
+SHELF_OLO_COMMIT=$(git -C "$TREE" rev-parse HEAD)
+export SHELF_OLO_COMMIT
+cd "$TREE"
+say "cargo build -p shelf ${PROFILE[*]:-} in $TREE"
+cargo build -p shelf "${PROFILE[@]}"
+if [ "$TEST" = 1 ]; then
+    cargo test -p shelf "${PROFILE[@]}"
+fi
+if [ "$CLIPPY" = 1 ]; then
+    cargo clippy -p shelf --all-targets "${PROFILE[@]}"
+fi
+DIR=debug
+[ ${#PROFILE[@]} -eq 0 ] || DIR=release
+echo "${CARGO_TARGET_DIR:-$TREE/target}/$DIR/shelf"

@@ -1,0 +1,71 @@
+diff --git a/crates/interface/src/platform.rs b/crates/interface/src/platform.rs
+index 9ef7eea2e..71a6ceae6 100644
+--- a/crates/interface/src/platform.rs
++++ b/crates/interface/src/platform.rs
+@@ -303,6 +303,10 @@ pub(crate) trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
+     /// Olo: a layer surface's anchors (top, bottom, left, right) and
+     /// exclusive zone, changed after it opened.
+     fn set_layer_place(&self, _anchor: (bool, bool, bool, bool), _exclusive_zone: i32) {}
++    /// Olo: the part of the window that takes the pointer, in points from
++    /// its top left (None: all of it, as it starts). Elsewhere the pointer
++    /// goes to what is under the window.
++    fn set_input_region(&self, _region: Option<Vec<Bounds<Pixels>>>) {}
+     /// Olo: where the window takes what's dragged over it now (None:
+     /// nowhere), as its last frame found.
+     fn set_drop_accept(&self, _accept: Option<DropAccept>) {}
+diff --git a/crates/interface/src/platform/linux/wayland/window.rs b/crates/interface/src/platform/linux/wayland/window.rs
+index 92d2d7aae..f46030bd5 100644
+--- a/crates/interface/src/platform/linux/wayland/window.rs
++++ b/crates/interface/src/platform/linux/wayland/window.rs
+@@ -2162,6 +2162,28 @@ impl PlatformWindow for WaylandWindow {
+         }
+     }
+ 
++    fn set_input_region(&self, region: Option<Vec<Bounds<Pixels>>>) {
++        let state = self.borrow();
++        match region {
++            None => state.surface.set_input_region(None),
++            Some(rects) => {
++                // (A surface's region is in whole points: each rectangle
++                // grown out to them, so none takes less than it was given.)
++                let made = state.globals.compositor.create_region(&state.globals.qh, ());
++                for r in rects {
++                    let (x0, y0) = (f32::from(r.left()).floor() as i32, f32::from(r.top()).floor() as i32);
++                    let (x1, y1) = (f32::from(r.right()).ceil() as i32, f32::from(r.bottom()).ceil() as i32);
++                    if x1 > x0 && y1 > y0 {
++                        made.add(x0, y0, x1 - x0, y1 - y0);
++                    }
++                }
++                state.surface.set_input_region(Some(&made));
++                made.destroy();
++            }
++        }
++        state.surface.commit();
++    }
++
+     fn place_externals(&self, places: &[(u64, Bounds<Pixels>)]) {
+         let mut state = self.borrow_mut();
+         let state = &mut *state;
+diff --git a/crates/interface/src/window.rs b/crates/interface/src/window.rs
+index b0efa316f..3a6d9ed43 100644
+--- a/crates/interface/src/window.rs
++++ b/crates/interface/src/window.rs
+@@ -2491,6 +2491,18 @@ impl<'a> WindowCx<'a> {
+         self.on_display(move |window| window.set_layer_margin(margin));
+     }
+ 
++    /// The part of the window that takes the pointer, in points from its
++    /// top left (None: all of it, as a window starts; an empty list: none
++    /// of it). A click elsewhere goes to what is under the window, so a
++    /// round or shaped overlay leaves its transparent corners and its
++    /// shadow to the windows below (the camera bubble takes clicks on its
++    /// circle alone). Each rectangle is grown out to whole points. Like
++    /// `set_layer_margin`, it applies at once, and holds until it is set
++    /// again.
++    pub fn set_input_region(&self, region: Option<Vec<Bounds<Pixels>>>) {
++        self.on_display(move |window| window.set_input_region(region));
++    }
++
+     /// A layer surface moved to other edges (top, bottom, left, right
+     /// anchored) and given another exclusive zone (the points it keeps
+     /// from windows along the edge it's on): Deskbar moved to another

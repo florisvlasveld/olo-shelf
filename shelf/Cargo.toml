@@ -1,19 +1,13 @@
 [package]
-name = "olo-shelf"
-description = "The Shelf: kept and running applications along an edge of the screen"
+name = "shelf"
+description = "Shelf for Olo: kept and running applications along an edge of the screen"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "olo-shelf"
+name = "shelf"
 path = "src/main.rs"
-
-# The Shelf's name until 2026-12-12: a login item or a running Dock from
-# before then starts the Shelf through it (src/bin/olo-dock.rs).
-[[bin]]
-name = "olo-dock"
-path = "src/bin/olo-dock.rs"
 
 [dependencies]
 olo-appimage.workspace = true

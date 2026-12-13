@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Packs a built Shelf as a release's archive.
+#
+#   tools/package BIN TREE RELEASE ARCH OUT
+#
+# BIN      the program tools/build made (a release build)
+# TREE     the Olo checkout it was built in (for Olo's licence and tag)
+# RELEASE  the Shelf release it is for, such as v2026.12.13-1
+# ARCH     x86_64 or aarch64
+# OUT      the folder the archive and its SHA-256 go into
+#
+# The archive, shelf-RELEASE-ARCH.tar.zst (RELEASE without its v), holds
+# one folder, shelf/: bin/shelf with its debug information taken out
+# (its symbols kept, so a crash report names functions, as Olo's own
+# programs do), the desktop entry and the icon under share/, install.sh,
+# the README, the Shelf's licence and Olo's (Olo's code is built into
+# it), and BUILT-FOR, the Olo release tag and commit.
+set -euo pipefail
+[ $# -eq 5 ] || { echo "usage: tools/package BIN TREE RELEASE ARCH OUT" >&2; exit 2; }
+BIN=$1 TREE=$2 REL=$3 ARCH=$4 OUT=$5
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+ID=io.github.florisvlasveld.Shelf
+STAGE=$(mktemp -d "${TMPDIR:-/var/tmp}/shelf-package.XXXXXX")
+trap 'rm -rf "$STAGE"' EXIT
+S="$STAGE/shelf"
+install -Dm755 "$BIN" "$S/bin/shelf"
+objcopy --strip-debug "$S/bin/shelf"
+install -Dm644 "$REPO/data/$ID.desktop" "$S/share/applications/$ID.desktop"
+install -Dm644 "$REPO/data/$ID.svg" "$S/share/icons/hicolor/scalable/apps/$ID.svg"
+install -Dm755 "$REPO/tools/install.sh" "$S/install.sh"
+install -Dm644 "$REPO/README.md" "$S/README.md"
+install -Dm644 "$REPO/LICENSE" "$S/LICENSE"
+install -Dm644 "$TREE/LICENSE" "$S/LICENSE-OLO"
+printf 'Olo %s %s\n' "$(git -C "$TREE" describe --tags --exact-match HEAD 2> /dev/null || echo unknown)" "$(git -C "$TREE" rev-parse HEAD)" > "$S/BUILT-FOR"
+mkdir -p "$OUT"
+NAME="shelf-${REL#v}-$ARCH.tar.zst"
+tar -C "$STAGE" --owner=0 --group=0 --numeric-owner -cf - shelf | zstd -19 -q -o "$OUT/$NAME" -f
+(cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256")
+echo "$OUT/$NAME"

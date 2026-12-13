@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Shelf
+Comment=Kept and running applications along an edge of the screen
+Exec=shelf
+Icon=io.github.florisvlasveld.Shelf
+Categories=Utility;
+OnlyShowIn=Olo;

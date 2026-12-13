@@ -1,10 +1,13 @@
 # Shelf
 
-The Shelf is an optional row of application icons along an edge of the
-screen, for starting apps and switching between them, as macOS's Dock
-and ChromeOS's shelf are. It is off until it is turned on in
-Preferences ▸ Shelf. HACKING.md ("Shelf") has how it is built
-(`apps/shelf`).
+Shelf for Olo is a row of application icons along an edge of the screen,
+for starting apps and switching between them, as macOS's Dock and
+ChromeOS's shelf are. It is a program of its own, not part of Olo: it was
+offered to Olo as pull request [#49](https://github.com/benmyles/olo/pull/49),
+and Ben declined it on 2026-12-13 because Deskbar already lists apps and
+switches between them. It is built inside a checkout of each Olo release
+and installed beside that release (README.md). HACKING.md has how it is
+built and how it works.
 
 ## Beside Deskbar
 
@@ -15,15 +18,14 @@ or run as a row along the top or bottom edge (`deskbar::Spot`). macOS
 splits the same jobs between the menu bar (menus, tray, clock) and the
 Dock (apps, running or kept).
 
-With the Shelf on, Deskbar keeps the Olo menu, the tray, the clock and
-the workspaces, wherever it is. One way to set them up is macOS's:
-Deskbar as a row along the top (`Spot::Top`) and the Shelf along the
-bottom. Deskbar has one setting for the Shelf, "List running
-applications" (`list_apps`, on by default). Turned off, it empties a
-row's middle, and a column in a corner keeps only its tile, tray and
-widgets, so the Shelf is the only list of apps. It is the one change to
-how Deskbar behaves (its settings in `olo_protocol` and its pane in
-Preferences).
+With the Shelf running, Deskbar keeps the Olo menu, the tray, the clock,
+the workspaces and its own list of running apps, wherever it is. One way
+to set them up is macOS's: Deskbar as a row along the top (`Spot::Top`)
+and the Shelf along the bottom. Deskbar can't leave its list of apps to
+the Shelf. The setting that did, "List running applications", was part
+of pull request #49 and was declined with it. Folding Deskbar away at
+the top right is the only way to list the apps once, and it hides the
+tray and the clock too.
 
 ## What it shows
 
@@ -68,9 +70,9 @@ Each icon:
 | Drag an app in | An installed app's own `.desktop` file, dragged from Tracker, is kept at the drop point as that app. Another launcher is kept by its file and shows as Tracker shows it ([#21](https://github.com/benmyles/olo/pull/21)): by the file's name and the application icon until Olo can vouch for what it runs, and a click shows what it runs and asks first. An AppImage in `~/AppImages` is kept and runs as Deskbar's menu runs it. A running AppImage can also be kept from its icon's menu, by the desktop entry Olo keeps for it. |
 | Drag a folder in | It is kept among the folders, at the drop point. |
 | Drop files on an icon | Opens them with that app (`olo_xdg::open::open_with`). The icon highlights only when Open With offers the app for every one of the files. |
-| Drop files on the Trash | Tracker moves them to the Trash (`olo-tracker --trash PATH…`), with its progress, its Undo and its word on what it couldn't move. |
+| Drop files on the Trash | Tracker moves them to the Trash (`olo_kit::tracker::trash`), with its progress, its Undo and its word on what it couldn't move. Only with an Olo whose Tracker takes the request (`olo_tracker_trash`, HACKING.md); with an older Olo the Trash takes no files. |
 | Click a kept folder | A menu of its 20 newest files (hidden ones left out), newest first, each with its kind's icon; choosing one opens it. Open in Tracker after them. |
-| Click the Trash | Opens it in Tracker. Its menu has Open and Empty Trash, which Tracker asks about over its window of the Trash (`olo-tracker --empty-trash`). |
+| Click the Trash | Opens it in Tracker. Its menu has Open, and Empty Trash, which Tracker asks about over its window of the Trash (`olo_kit::tracker::empty_trash`), with an Olo whose Tracker takes the request. |
 
 ## Placement and size
 
@@ -79,7 +81,7 @@ Each icon:
   centred, as long as its icons. app_server has no background blur, so
   it is opaque.
 - **Edges:** the bottom (the default), the left or the right: Position
-  on Screen in the Shelf's menu, or Preferences ▸ Shelf. The layout is
+  on Screen in the Shelf's menu. The layout is
   worked out as if along the bottom and turned onto a side's surface
   (`layout::Turn`), so the drawing and the pointer agree on every edge.
   Changing the edge opens the Shelf again along the new one.
@@ -147,22 +149,23 @@ Each icon:
   the generic application icon and the name `apps::app_name` gives it.
   The Shelf leaves its own windows out (the question a launcher asks
   first).
-- **Kept apps and folders:** `~/.config/olo/shelf.json`
-  (`olo_xdg::config_dir()`): a list of desktop entry ids, Olo app
-  programs and the paths of kept launchers and AppImages, a list of
-  folders, and the Shelf's own settings. The file is
-  the Shelf's own, out of app_server's `Settings`, so an app that is off
-  adds nothing to app_server's protocol. The Shelf and Preferences ▸
-  Shelf both write it and both follow it as it changes.
+- **Kept apps and folders:** `~/.config/shelf/shelf.json`: a list of
+  desktop entry ids, Olo app programs and the paths of kept launchers
+  and AppImages, a list of folders, and the Shelf's own settings. The
+  Shelf writes it from its menu and follows it as it changes, so an edit
+  by hand shows at once. A file left by the Shelf that was built into a
+  fork of Olo (`~/.config/olo/shelf.json`) is moved here at the first
+  start (`file::move_from_olo`).
 - **The first start:** with no `shelf.json`, the Shelf keeps Tracker,
   Terminal, Chrome, Mail, Calendar, To-Do and Preferences, each only if
   it is installed.
-- **Starting at login:** `~/.config/autostart/olo-shelf.desktop`. Olo's
-  session starts login items (`crates/session/src/autostart.rs`) and
-  passes them `OLO_SOCKET`, so this needs no change to the session. The
-  login item follows Show the Shelf: a Shelf that is on starts at login,
+- **Starting at login:** `~/.config/autostart/shelf.desktop`. Olo's
+  session starts login items (`crates/session/src/autostart.rs` in Olo)
+  and passes them `OLO_SOCKET`, so this needs no change to the session.
+  The login item follows `shown`: a Shelf that is on starts at login,
   and one that is off doesn't. There is no separate Start at Login
-  setting.
+  setting. The old login item `olo-shelf.desktop` goes at the first
+  start.
 
 ## Olo's rules it keeps
 
@@ -180,33 +183,34 @@ Each icon:
   in pictures.
 - **Survives in-place reloads.** The kept list is on disk, so a
   restarted Shelf comes back as it was.
-- **Words** go through `tr!` into the catalogs in `data/words`, in every
-  language.
+- **Words** that the Shelf shares with Olo's own programs (Quit, New
+  Window, Open in Tracker) come out of Olo's catalogs, in the language
+  Olo is set to. The Shelf's own words stay English until it carries
+  catalogs of its own.
 
 ## Where the code goes
 
-- A crate `olo-shelf` in `apps/shelf/`, using `olo-kit`, `olo-protocol`,
-  `olo-xdg` and `olo-files`. The workspace's `apps/*` glob picks it up,
-  so `Cargo.toml` doesn't change.
-- Outside `apps/shelf/`: the kit's `WindowCx::set_input_region`,
-  `tip::hover_above`, `tip::hover_beside`, `olo_interface::moment_now`,
-  `olo_kit::tracker::trash` and `empty_trash`, and
-  `olo_kit::review::panel`; Deskbar's setting for its list of
-  applications (`DeskbarSettings::list_apps`, with its check box in
-  Preferences); `olo_xdg::apps::new_window_app`, shared with Deskbar;
-  Preferences ▸ Shelf (`apps/preferences/src/shelf.rs`, its icon
-  `data/icons/svg/shelf.svg`); Tracker's `--trash` and `--empty-trash`
-  (with `FolderMsg::AskEmptyTrash`); app_server's moving of floating
-  windows clear of any layer surface's new strip, and the Shelf among
-  the launchers app_server gives a launch receipt (`ipc.rs`,
-  `DesktopActivationToken`); and the word catalogs.
+- The crate `shelf` in `shelf/`, using `olo-kit`, `olo-protocol`,
+  `olo-xdg`, `olo-files`, `olo-folder-view` and `olo-appimage`.
+  `tools/build` copies it into a checkout of an Olo release as
+  `apps/shelf`, where Olo's workspace picks it up through its `apps/*`
+  glob.
+- `patches/olo-shelf.patch`, for what the Shelf can't reach from outside
+  Olo's crates: `olo_interface::moment_now`, `tip::hover_above` and
+  `tip::hover_beside`, `olo_kit::review::panel`, `Lint::fractional`, and
+  `launchers::read` and `open_path` made public.
+- `patches/input-region.patch`: `WindowCx::set_input_region` as Olo's
+  `main` has it (pull request #65), applied only to a release without it.
+- `shelf/build.rs` looks for `olo_kit::tracker::trash` (pull request #66)
+  in the release's kit and sets `olo_tracker_trash` where it is there.
+- Left out, since a separate program can't change Olo's: Deskbar's "List
+  running applications", Preferences ▸ Shelf, and the Shelf among the
+  launchers app_server gives a launch receipt (Known problems).
 
 ## Choices made
 
 1. **Deskbar beside the Shelf.** Deskbar keeps its list of running apps
-   unless "List running applications" is turned off (Preferences ▸
-   Deskbar ▸ Applications), so nothing changes for anyone who doesn't
-   turn the Shelf on.
+   (Beside Deskbar, above).
 2. **Clicking the app in front** does nothing, as on macOS.
 3. **Workspaces.** The Shelf shows every running app, whatever workspace
    its windows are on. Clicking one whose windows are all on another
@@ -219,9 +223,9 @@ Each icon:
    appears at once when the pointer reaches its edge and hides soon after
    it leaves.
 9. **Displays:** one Shelf, on the display the pointer pushes against.
-10. **Settings:** in Preferences ▸ Shelf, a panel of its own that edits
-    `shelf.json`; the Shelf follows the file. Show the Shelf turns it on
-    and off.
+10. **Settings:** in the Shelf's own menu (Magnification, Icon Size,
+    Position on Screen, Hide Automatically and Animation), kept in
+    `shelf.json`; the Shelf follows the file.
 11. **Folders:** a click shows a menu of the folder's newest files, then
     Open in Tracker.
 12. **Spacers:** among the kept apps, an icon's width or half of it, as
@@ -231,6 +235,13 @@ Each icon:
 
 ## Known problems
 
+- **Some apps don't group under their kept icon.** app_server records
+  which desktop entry a launch started only when one of its own
+  launchers made it (olo-deskbar, olo-palette, olo-tracker or olo-open:
+  `crates/app_server/src/ipc.rs` in Olo, `DesktopActivationToken`). When
+  the Shelf starts an app whose windows report another app id than its
+  desktop entry (an AppImage, some Chrome apps), the windows get an icon
+  of their own beside the kept one.
 - **A Chrome app window with no desktop entry is named badly.** A
   window Chrome opens for `--app=URL` with no entry for its app id is
   named from the app id's text after its last dot, as Deskbar names it
@@ -238,75 +249,3 @@ Each icon:
   "1__-Default". An installed web app has the entry Chrome writes, and
   Olo's own web apps are named by app_server, so only a page opened as
   an app by hand shows it.
-
-## On Floris's fork
-
-The Shelf is offered upstream as pull request
-[#49](https://github.com/benmyles/olo/pull/49), branch `shelf`. The
-fork's `dock` branch is `shelf` with one commit on top, for what only
-the fork has:
-
-- **The move from the Dock.** The Shelf was the Dock until 2026-12-12.
-  As it starts, it moves `dock.json` to `shelf.json` (unless there is
-  one already) and removes the login item `olo-dock.desktop`
-  (`file::move_from_dock`); Preferences reads `dock.json` until then.
-  The package's second program, `olo-dock`, starts `olo-shelf` with the
-  same arguments, for a login item from before the rename and for a
-  Dock running when an upgrade replaces its file. It goes once this
-  computer runs the Shelf.
-- **`tools/dev/fork-sync`**, and a pre-commit hook that formats only the
-  lines a commit adds or changes, so upstream's lines stay as upstream
-  has them.
-- **`tools/dev/sweep-target`**, which removes the builds cargo keeps
-  after replacing them. This computer's disk fills up without it.
-
-### Keeping up with upstream
-
-Four kinds of branch keep the fork and upstream (`origin`,
-benmyles/olo) apart:
-
-- **`main`** on the fork is upstream's `main`, unchanged. Nothing is
-  committed on it.
-- **One branch for each pull request** to upstream, made from
-  `origin/main` and holding only its own change, so upstream can merge it
-  as it is. `shelf` is one. Merged ones are deleted.
-- **`dock`**: `shelf` and the fork's own commit, rebased onto `shelf` at
-  each sync (`git config olo.dock-base shelf`), and onto `origin/main`
-  once upstream has merged the Shelf. A change asked for in the pull
-  request's review is made on `shelf` and reaches `dock` at the next
-  sync. (The branch keeps the Dock's name: renaming it means pushing a
-  new branch to the fork and deleting `dock` there.)
-- **`local`**: `origin/main` with each open pull request's branch and
-  `dock` merged in. This computer builds and runs it. It is made again
-  at each sync, so nothing is committed on it directly.
-
-New work starts on a branch from `origin/main` when it may go upstream,
-and on `dock` when it is only for Floris's Olo. This checkout's git
-config lists the branches mixed into `local` besides `dock` (`git config
---get-all olo.mix`), and has `rerere` on, so a conflict resolved at one
-sync is resolved the same way at the next.
-
-To sync with upstream:
-
-1. `tools/dev/fork-sync`. It fetches both remotes, says which branches
-   upstream has merged (`git config --unset olo.mix BRANCH`) and which
-   no longer merge cleanly (rebase those onto `origin/main`, `shelf`
-   too), rebases `dock`, and makes `local` again. It needs a clean
-   working tree, so stash an uncommitted change first and bring it back
-   after. Git's "Auto-merging FILE" lines name files both sides changed.
-   They aren't conflicts: `fork-sync` stops at a conflict and says so.
-2. Build `local` in release (look at `df` first: docs/AGENT-NOTES.md has
-   how much room it takes), run the Shelf's tests and the tests of what
-   changed, and look at the Shelf in a test desktop. Run
-   `tools/dev/sweep-target --remove` after each build and test run.
-3. `git push fork origin/main:main`, then `git push --force-with-lease
-   fork dock` and `local`, one at a time (the pre-push hook takes one
-   commit a push), and each rebased pull request branch (the push
-   updates its pull request).
-4. Install the build on the desktop with `olo-session upgrade build`.
-
-Deskbar's tray offers upstream's releases from GitHub. Installing one
-replaces the build of `local` with upstream's, which has no Shelf, so
-decline it. Preferences ▸ About Olo ▸ Use Fork can't point the session
-at the fork instead: it needs releases on the fork, and the fork
-publishes none.

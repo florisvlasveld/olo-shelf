@@ -1,11 +1,10 @@
-//! What the Shelf keeps on disk: `~/.config/olo/shelf.json` (the apps and
-//! folders it keeps, in order, and its settings, which Preferences ▸ Shelf
-//! edits too), and its login item
-//! (`~/.config/autostart/olo-shelf.desktop`), which Olo's session starts
-//! as it starts any other. The login item is there while the Shelf is
-//! shown and gone while it is off: there is no setting of its own. The
-//! file is the Shelf's own, out of app_server's settings, so an app that
-//! is off adds nothing to app_server's protocol.
+//! What the Shelf keeps on disk: `~/.config/shelf/shelf.json` (the apps
+//! and folders it keeps, in order, and its settings), and its login item
+//! (`~/.config/autostart/shelf.desktop`), which Olo's session starts as
+//! it starts any other. The login item is there while the Shelf is shown
+//! and gone while it is off: there is no setting of its own. Both are
+//! the Shelf's own, in no folder of Olo's: the Shelf isn't one of Olo's
+//! programs.
 
 use std::path::{Path, PathBuf};
 
@@ -134,9 +133,9 @@ pub const SIZES: [(&str, u32); 3] = [("Small", 32), ("Medium", 48), ("Large", 64
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ShelfFile {
-    /// The Shelf is on, and starts at login. Off (Preferences ▸ Shelf), it
-    /// quits and no longer starts at login; turned on there, it starts.
-    /// Off until then: Olo starts without the Shelf.
+    /// The Shelf is on, and starts at login. Off, it quits and no longer
+    /// starts at login. A file written before the Shelf first started has
+    /// it off.
     pub shown: bool,
     /// The apps kept, left to right (top to bottom on a side).
     pub kept: Vec<Item>,
@@ -180,24 +179,27 @@ impl ShelfFile {
 }
 
 pub fn path() -> PathBuf {
-    olo_xdg::config_dir().join("shelf.json")
+    config_home().join("shelf").join("shelf.json")
 }
 
-/// The Shelf was the Dock until 2026-12-12, with `dock.json` and the
-/// login item `olo-dock.desktop`. Moves the file to the Shelf's name
-/// (unless the Shelf has one of its own) and takes the old login item
-/// away: the Shelf writes its own as its file says (`set_login`). Run
-/// before the file is read.
-pub fn move_from_dock() -> std::io::Result<()> {
-    move_from_dock_in(&olo_xdg::config_dir(), &autostart_dir())
+/// The Shelf was built into a fork of Olo until it became a program of
+/// its own, with its file in Olo's folder (`~/.config/olo/shelf.json`)
+/// and the login item `olo-shelf.desktop`. Moves the file to the Shelf's
+/// own folder (unless the Shelf has a file there already) and takes the
+/// old login item away: the Shelf writes its own as its file says
+/// (`set_login`). Run before the file is read.
+pub fn move_from_olo() -> std::io::Result<()> {
+    move_from_olo_in(&olo_xdg::config_dir().join("shelf.json"), &path(), &autostart_dir())
 }
 
-fn move_from_dock_in(config: &Path, autostart: &Path) -> std::io::Result<()> {
-    let (old, new) = (config.join("dock.json"), config.join("shelf.json"));
+fn move_from_olo_in(old: &Path, new: &Path, autostart: &Path) -> std::io::Result<()> {
     if old.is_file() && !new.exists() {
-        std::fs::rename(&old, &new)?;
+        if let Some(dir) = new.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        std::fs::rename(old, new)?;
     }
-    match std::fs::remove_file(autostart.join("olo-dock.desktop")) {
+    match std::fs::remove_file(autostart.join("olo-shelf.desktop")) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
         _ => Ok(()),
     }
@@ -220,19 +222,59 @@ pub fn load() -> Option<ShelfFile> {
 /// Writes `file` whole, in place of what was there. On a worker.
 pub fn save(file: &ShelfFile) -> std::io::Result<()> {
     let text = serde_json::to_string_pretty(file).map_err(std::io::Error::other)? + "\n";
-    olo_xdg::replace_file(&path(), text.as_bytes())
+    replace_file(&path(), text.as_bytes())
+}
+
+/// Writes `bytes` to `path` in place of what was there, making its folder
+/// if need be. They go into a new file beside it first, named for this
+/// process and this write and never opened through a link left at that
+/// name, which is then renamed over `path`: a reader sees the old file or
+/// the new one whole, and two threads writing at once don't mix their
+/// bytes. Writes to disk: on a worker.
+fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let mut name = path.file_name().ok_or_else(|| std::io::Error::other("no file name"))?.to_os_string();
+    name.push(format!(".new.{}.{}", std::process::id(), WRITES.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let new = path.with_file_name(name);
+    // (One left by an earlier process of this id that stopped mid-write:
+    // removed, a link there too, rather than followed.)
+    match std::fs::remove_file(&new) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+        _ => {}
+    }
+    let written = std::fs::OpenOptions::new().write(true).create_new(true).open(&new).and_then(|mut f| f.write_all(bytes));
+    if let Err(e) = written.and_then(|()| std::fs::rename(&new, path)) {
+        let _ = std::fs::remove_file(&new);
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// The person's configuration folder (`XDG_CONFIG_HOME`, else
+/// `~/.config`).
+fn config_home() -> PathBuf {
+    let home = || PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
+    std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| home().join(".config"))
 }
 
 /// Where login items are.
 fn autostart_dir() -> PathBuf {
-    let home = || PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
-    std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| home().join(".config")).join("autostart")
+    config_home().join("autostart")
 }
 
 /// The Shelf's login item.
 pub fn login_item() -> PathBuf {
-    autostart_dir().join("olo-shelf.desktop")
+    autostart_dir().join("shelf.desktop")
 }
+
+/// The argument the login item starts the Shelf with. A start without
+/// it was asked for by the person (Deskbar's applications menu, a
+/// terminal), and turns a Shelf that was quit back on.
+pub const AT_LOGIN: &str = "--at-login";
 
 /// Whether the Shelf starts at login. Looks at a file: on a worker.
 pub fn starts_at_login() -> bool {
@@ -252,7 +294,22 @@ pub fn set_login(on: bool) -> std::io::Result<()> {
     if let Some(dir) = item.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    std::fs::write(item, "[Desktop Entry]\nType=Application\nName=Shelf\nComment=Kept and running applications along an edge of the screen\nExec=olo-shelf\nOnlyShowIn=Olo;\n")
+    let program = program();
+    std::fs::write(
+        item,
+        format!(
+            "[Desktop Entry]\nType=Application\nName=Shelf\nComment=Kept and running applications along an edge of the screen\nExec={program} {AT_LOGIN}\nIcon=io.github.florisvlasveld.Shelf\nOnlyShowIn=Olo;\n"
+        ),
+    )
+}
+
+/// The program the login item starts: this one, by its path, since Olo's
+/// session has only its own folder on PATH and the Shelf may be installed
+/// in another. By name where the path would need quoting in a desktop
+/// entry.
+fn program() -> String {
+    let path = std::env::current_exe().ok().and_then(|p| p.to_str().map(str::to_owned));
+    path.filter(|p| p.starts_with('/') && p.chars().all(|c| c.is_ascii_alphanumeric() || "/._-+".contains(c))).unwrap_or_else(|| "shelf".to_owned())
 }
 
 #[cfg(test)]
@@ -274,25 +331,26 @@ mod tests {
         assert_eq!(again, file);
     }
 
-    /// A Dock from before the rename leaves `dock.json` and a login item
-    /// that starts `olo-dock`. The Shelf takes the file over, so the
-    /// person's kept apps and settings survive the upgrade, and the old
-    /// login item goes, so only one item starts the Shelf at login. A
-    /// file of the Shelf's own is never overwritten by an old one.
+    /// The Shelf built into a fork of Olo leaves `~/.config/olo/shelf.json`
+    /// and a login item that starts `olo-shelf`. This Shelf takes the file
+    /// over into its own folder, so the person's kept apps and settings
+    /// carry over, and the old login item goes, so only one item starts a
+    /// Shelf at login. A file of this Shelf's own is never overwritten by
+    /// an old one.
     #[test]
-    fn the_docks_file_and_login_item_move_to_the_shelf() {
-        let root = crate::test_dir::new("olo-shelf-move");
-        let (config, autostart) = (root.path().join("olo"), root.path().join("autostart"));
-        std::fs::create_dir_all(&config).unwrap();
+    fn the_file_and_login_item_of_the_shelf_built_into_olo_move_over() {
+        let root = crate::test_dir::new("shelf-move");
+        let (old, new, autostart) = (root.path().join("olo/shelf.json"), root.path().join("shelf/shelf.json"), root.path().join("autostart"));
+        std::fs::create_dir_all(old.parent().unwrap()).unwrap();
         std::fs::create_dir_all(&autostart).unwrap();
-        std::fs::write(config.join("dock.json"), r#"{"edge": "left"}"#).unwrap();
-        std::fs::write(autostart.join("olo-dock.desktop"), "[Desktop Entry]\nExec=olo-dock\n").unwrap();
-        move_from_dock_in(&config, &autostart).unwrap();
-        let moved = std::fs::read_to_string(config.join("shelf.json")).unwrap();
-        let gone = (!config.join("dock.json").exists(), !autostart.join("olo-dock.desktop").exists());
-        std::fs::write(config.join("dock.json"), r#"{"edge": "right"}"#).unwrap();
-        move_from_dock_in(&config, &autostart).unwrap();
-        let kept = std::fs::read_to_string(config.join("shelf.json")).unwrap();
+        std::fs::write(&old, r#"{"edge": "left"}"#).unwrap();
+        std::fs::write(autostart.join("olo-shelf.desktop"), "[Desktop Entry]\nExec=olo-shelf\n").unwrap();
+        move_from_olo_in(&old, &new, &autostart).unwrap();
+        let moved = std::fs::read_to_string(&new).unwrap();
+        let gone = (!old.exists(), !autostart.join("olo-shelf.desktop").exists());
+        std::fs::write(&old, r#"{"edge": "right"}"#).unwrap();
+        move_from_olo_in(&old, &new, &autostart).unwrap();
+        let kept = std::fs::read_to_string(&new).unwrap();
         assert_eq!(moved, r#"{"edge": "left"}"#);
         assert_eq!(gone, (true, true));
         assert_eq!(kept, moved, "the Shelf's own file stays");

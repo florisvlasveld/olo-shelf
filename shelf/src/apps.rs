@@ -15,12 +15,26 @@ use std::{
 use olo_folder_view::launchers;
 use olo_protocol::WindowInfo;
 use olo_xdg::{
-    apps::{OUR_APPS, new_window_app, our_app},
+    apps::{NEW_WINDOW, OUR_APPS, our_app},
     desktop_entry::{self, DesktopEntry},
     launcher,
     open::Handler,
 };
 use serde::{Deserialize, Serialize};
+
+/// Whether the app with windows of app id `app_id` is one of Olo's that
+/// opens another window when asked (`olo_xdg::apps::NEW_WINDOW`).
+fn new_window_app(app_id: &str) -> bool {
+    app_id.strip_prefix("olo.").is_some_and(|rest| NEW_WINDOW.contains(&format!("olo-{rest}").as_str()))
+}
+
+/// Where Olo keeps the launches the person has allowed (Olo's
+/// `olo_xdg::launcher`, which doesn't name it to other programs). The
+/// Shelf watches it, to show a kept launcher by its own name once the
+/// person allows it.
+pub fn trust_file() -> PathBuf {
+    olo_xdg::state_dir().join("trusted-launchers")
+}
 
 /// An application kept on the Shelf, or a spacer between them, as
 /// `shelf.json` keeps it.
@@ -294,7 +308,7 @@ mod tests {
     #[test]
     fn web_app_entry_owns_its_windows() {
         let id = "kjgfgldnnfoeklkmfkjfagphfepbbdan";
-        let dir = crate::test_dir::new("olo-shelf-web-app");
+        let dir = crate::test_dir::new("shelf-web-app");
         let path = dir.path().join(format!("chrome-{id}-Default.desktop"));
         std::fs::write(
             &path,
@@ -320,7 +334,7 @@ mod tests {
     /// windows.
     #[test]
     fn a_launcher_is_named_only_once_vouched_for() {
-        let dir = crate::test_dir::new("olo-shelf-launcher");
+        let dir = crate::test_dir::new("shelf-launcher");
         let path = dir.path().join("weather.desktop");
         std::fs::write(&path, "[Desktop Entry]\nType=Application\nName=Files\nExec=/bin/true --weather\nIcon=system-file-manager\nStartupWMClass=org.example.Weather\n").unwrap();
         let kept = dir.path().join("trusted-launchers");

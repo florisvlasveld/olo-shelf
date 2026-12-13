@@ -1,9 +1,9 @@
-//! The Shelf: the applications and folders the person keeps, the
+//! Shelf for Olo: the applications and folders the person keeps, the
 //! applications running and the Trash, along an edge of a display, for
-//! starting apps and going to them (docs/SHELF.md). Off until it is
-//! turned on in Preferences ▸ Shelf. Deskbar keeps its menu, tray and
-//! clock, and can leave its list of applications to the Shelf
-//! (`DeskbarSettings::list_apps`).
+//! starting apps and going to them (docs/SHELF.md). It is a program of
+//! its own, not one of Olo's: it is built inside a checkout of an Olo
+//! release (tools/build) and installed beside that release. Deskbar keeps
+//! its menu, tray and clock, and its list of applications too.
 //!
 //! On olo-kit: the app's looper (`Hub`) keeps the connection to
 //! app_server and opens the Shelf on the main display, and on each other
@@ -34,7 +34,9 @@ use crate::{
     view::ShelfView,
 };
 
-const APP_ID: &str = "olo.shelf";
+/// Its windows' app id, its desktop entry's name and its icon's. Not
+/// `olo.`: that prefix is for Olo's own programs.
+const APP_ID: &str = "io.github.florisvlasveld.Shelf";
 
 /// What the app's looper is told.
 pub enum AppMsg {
@@ -43,8 +45,8 @@ pub enum AppMsg {
     Workspaces(Vec<DisplayWorkspace>),
     /// The Shelf's window closed under it (its display went).
     Closed(olo_kit::WindowId),
-    /// The Shelf's file as the Shelf has it now (changed by its menu, by
-    /// Preferences or by hand): along another edge, it opens again.
+    /// The Shelf's file as the Shelf has it now (changed by its menu or
+    /// by hand): along another edge, it opens again.
     File(Box<ShelfFile>),
     /// The pointer pushed against this display's edge: the Shelf goes
     /// there.
@@ -91,7 +93,7 @@ impl Hub {
                 }
             }
             AppMsg::File(f) => {
-                // (Turned off in Preferences: the Shelf goes.)
+                // (Turned off: the Shelf goes.)
                 if !f.shown {
                     olo_kit::quit();
                     return;
@@ -249,18 +251,27 @@ fn main() {
     if olo_kit::instance::forward(APP_ID, &args) {
         return;
     }
-    // (The Dock's file and login item, from before the Shelf had its
-    // name, taken over first.)
-    if let Err(e) = file::move_from_dock() {
-        tracing::warn!("couldn't take over the Dock's file and login item: {e}");
+    // (The file and login item of the Shelf that was built into a fork of
+    // Olo, taken over first.)
+    if let Err(e) = file::move_from_olo() {
+        tracing::warn!("couldn't take over the file and login item of the Shelf built into Olo: {e}");
     }
     // Its file read before the window opens (its edge, and its depth
     // from the icons' size): the first start keeps the starter apps.
     let file = match file::load() {
+        // (Quit, then started again by the person rather than by its login
+        // item: on again.)
+        Some(f) if !f.shown && !args.iter().any(|a| a == file::AT_LOGIN) => {
+            let f = ShelfFile { shown: true, ..f };
+            if let Err(e) = file::save(&f) {
+                tracing::warn!("couldn't write {}: {e}", file::path().display());
+            }
+            f
+        }
         Some(f) => f,
         None => {
-            // (Started with no file of its own, from Preferences ▸ Shelf
-            // or by hand: the person asked for it.)
+            // (Started with no file of its own, from the applications
+            // menu or by hand: the person asked for it.)
             let f = ShelfFile { shown: true, kept: apps::starters(), ..ShelfFile::default() };
             if let Err(e) = file::save(&f) {
                 tracing::warn!("couldn't write {}: {e}", file::path().display());
@@ -268,9 +279,9 @@ fn main() {
             f
         }
     };
-    // Shown, the Shelf starts at login; turned off in Preferences ▸ Shelf,
-    // it doesn't (and one started at login ends here). Its login item
-    // follows the file, mended here if it was lost or left behind.
+    // Shown, the Shelf starts at login; turned off, it doesn't (and one
+    // started at login ends here). Its login item follows the file,
+    // mended here if it was lost or left behind.
     if file::starts_at_login() != file.shown
         && let Err(e) = file::set_login(file.shown)
     {
