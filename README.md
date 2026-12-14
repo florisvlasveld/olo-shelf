@@ -2,8 +2,9 @@
 
 ![The Shelf along the bottom of the screen](docs/shelf.png)
 
-Shelf for Olo puts a row of application icons along an edge of the
-screen in [Olo](https://github.com/benmyles/olo), for starting apps and
+Shelf for Olo is a dock for [Olo Desktop](https://olo-desktop.com), the
+Linux desktop in the spirit of BeOS: a row of application icons along an
+edge of the screen, like the Dock on macOS, for starting apps and
 switching between them. It shows the apps you keep, the apps running,
 the folders you keep and the Trash. Icons grow under the pointer, and
 the Shelf can hide until the pointer reaches its edge.
