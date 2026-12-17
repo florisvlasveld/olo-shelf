@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Unplugs and plugs in again each screen of a two-screen test desktop with
+# the Shelf running, three times, and checks after each step where the
+# Shelf is and how many edge strips there are.
+#
+#   tools/plug-check TREE [SHELF]
+#
+# TREE   a checkout tools/build prepared (work/olo-TAG, or its --tree),
+#        with olo-app-server and olo-bus in its target/debug (HACKING.md,
+#        Testing).
+# SHELF  the program to run: TREE/target/debug/shelf unless given.
+#
+# HEADLESS-1 is saved as the main display, as a person's monitor is, so it
+# is main again when it comes back, and the Shelf should come back to it
+# with a strip on HEADLESS-2. Each step waits up to 20 seconds for what it
+# expects. The last line says how many steps didn't get there; the exit
+# status is 1 if any didn't.
+set -u
+TREE=$(cd "${1:?usage: tools/plug-check TREE [SHELF]}" && pwd)
+SHELF=${2:-$TREE/target/debug/shelf}
+NAME=shelf-plug
+export TSESSION_DIR=${TSESSION_DIR:-$(dirname "$TREE")/ts}
+TS="$TREE/tools/dev/tsession"
+mkdir -p -m 700 "$TSESSION_DIR"
+[ -x "$SHELF" ] || { echo "plug-check: no program at $SHELF" >&2; exit 2; }
+
+ipc() { "$TS" ipc "$NAME" "$1"; }
+
+# "shelf-on=SCREEN shelves=N strips=N": the screen whose usable area the
+# Shelf's zone cuts at the bottom, and how many Shelf and strip surfaces
+# app_server has.
+state() {
+    /usr/bin/python3 - "$(ipc '{"type":"layer_clients"}')" "$(ipc '{"type":"usable_areas"}')" "$(ipc '{"type":"outputs"}')" << 'EOF'
+import json, sys
+layers = json.loads(sys.argv[1]).get("clients", [])
+areas = json.loads(sys.argv[2]).get("areas", [])
+outs = {o["name"]: o for o in json.loads(sys.argv[3]).get("outputs", [])}
+def bottom(name):
+    o = outs[name]
+    return o["position"][1] + round(o["current_mode"]["height"] / o["scale"])
+on = [a["output"] for a in areas if a["output"] in outs and a["area"]["y"] + a["area"]["height"] < bottom(a["output"]) - 1]
+shelves = sum(1 for _, ns in layers if ns == "shelf")
+strips = sum(1 for _, ns in layers if ns == "shelf-catcher")
+print(f"shelf-on={','.join(on) or 'none'} shelves={shelves} strips={strips}")
+EOF
+}
+
+MISSED=0
+# Waits up to 20 s for `state` to say WANT, then says what it found.
+expect() {
+    local step=$1 want=$2 got=""
+    for _ in $(seq 1 100); do
+        got=$(state)
+        [ "$got" = "$want" ] && break
+        sleep 0.2
+    done
+    if [ "$got" = "$want" ]; then
+        echo "ok      $step: $got"
+    else
+        echo "MISSED  $step: $got (expected $want)"
+        MISSED=$((MISSED + 1))
+    fi
+}
+
+plug() { ipc "{\"type\":\"plug_display\",\"name\":\"$1\",\"plugged\":$2}" > /dev/null; }
+
+"$TS" start "$NAME" 1280x800,1280x800 --light --scale 1 --owner none > /dev/null
+trap '"$TS" stop "$NAME" > /dev/null' EXIT
+ipc "$(ipc '{"type":"get_settings"}' | /usr/bin/python3 -c "import json,sys; s=json.load(sys.stdin)['settings']; s['display']['main']='HEADLESS-1'; print(json.dumps({'type':'set_settings','settings':s}))")" > /dev/null
+"$TS" run "$NAME" "$SHELF" > /dev/null
+expect "started" "shelf-on=HEADLESS-1 shelves=1 strips=1"
+for round in 1 2 3; do
+    plug HEADLESS-1 false
+    expect "round $round, main screen unplugged" "shelf-on=HEADLESS-2 shelves=1 strips=0"
+    plug HEADLESS-1 true
+    expect "round $round, main screen back" "shelf-on=HEADLESS-1 shelves=1 strips=1"
+    plug HEADLESS-2 false
+    expect "round $round, other screen unplugged" "shelf-on=HEADLESS-1 shelves=1 strips=0"
+    plug HEADLESS-2 true
+    expect "round $round, other screen back" "shelf-on=HEADLESS-1 shelves=1 strips=1"
+done
+echo "$MISSED of 13 steps missed"
+[ "$MISSED" = 0 ]

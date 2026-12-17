@@ -32,6 +32,12 @@ impl View for Catcher {
         }
     }
 
+    /// Closed under it (its display went, or app_server refused it): the
+    /// app opens another where a strip is still wanted.
+    fn window_closing(&mut self, cx: &mut Cx<Self>) {
+        olo_kit::proxy().send(AppMsg::Closed(cx.window_id()));
+    }
+
     fn body(&mut self, cx: &mut Cx<Self>) -> Element {
         div().id("shelf-catcher").size_full().on_hover(cx.listener(|v: &mut Catcher, on: &bool, cx| {
             v.on = *on;

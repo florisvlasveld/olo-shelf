@@ -102,6 +102,17 @@ The test desktop has a home of its own, so the Shelf starts there with
 the starter set and writes its file and login item in it. Coordinates
 are in points, so a scale of 2 halves the screen's size in points.
 
+`tools/plug-check TREE` checks what the Shelf does when displays are
+unplugged and plugged in again, on a test desktop with two screens from
+the same checkout. It saves the first screen as the main display, as a
+person's monitor is saved, then unplugs and replugs each screen three
+times. After each step it checks, through app_server, which screen the
+Shelf's zone is on and how many strips there are. It fails if any step
+doesn't reach what it expects within 20 seconds. Run it after a change
+to `main.rs` or `catch.rs`:
+
+    tools/plug-check work/olo-v2026.12.16.2
+
 ## How it works
 
 The Shelf shows the applications the person keeps, a separator and the
@@ -137,7 +148,20 @@ choices behind it.
   the middle, where the Shelf sits, take part (`displays` and `outer`,
   worked out from each display's position, mode, scale and rotation):
   where two displays share an edge, the pointer can't be pushed against
-  it, it goes on to the other display.
+  it, it goes on to the other display. Displays that mirror another or
+  are switched off take no part (`OutputInfo::in_desktop`).
+  The Hub follows app_server's display list (`OutputsChanged`) and also
+  the displays its own Wayland connection knows
+  (`olo_kit::display_names`, `on_displays_changed`, `AppMsg::Displays`).
+  app_server can list a display before Wayland offers it to the Shelf,
+  and the kit refuses a window on a display it doesn't know yet, so the
+  Hub opens a window there only once the display is known. When
+  app_server closes the Shelf or a strip (its display went, or the
+  window asked for a display that has just gone), the window's
+  `window_closing` tells the Hub (`AppMsg::Closed`), which opens another
+  where one is still wanted. A window whose looper has ended (`is_open`)
+  is dropped the same way. Deskbar keeps its bars on each display the
+  same way.
 - **Layout** (`layout.rs`). Pure geometry in points, which the drawing
   and the hit testing both use, worked out as if along the bottom and
   turned onto a side's surface (`layout::Turn`: `rect`, `point`,

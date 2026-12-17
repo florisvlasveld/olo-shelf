@@ -145,19 +145,25 @@ Each icon:
   other display has a clear strip one point deep along the same edge
   (`catch::Catcher`); the pointer pushed against it for 0.3 s moves the
   Shelf there, as on macOS. When that display goes, the Shelf goes back
-  to the main one. An edge shared with another display in its middle,
-  where the Shelf sits, doesn't count: the pointer passes through it to
-  the next display, and the Shelf there would sit between the two. So the
-  Shelf on the right of two displays side by side is on the right-hand
-  one. A display that meets only part of an edge (a built-in screen
-  below one end of an external one) leaves the edge open.
+  to the main one. If the Shelf was on the main display when it was
+  unplugged, it goes back there when the display is plugged in again,
+  and every other display gets its strip back. A display that mirrors
+  another or is switched off gets neither. An edge shared with another
+  display in its middle, where the Shelf sits, doesn't count: the
+  pointer passes through it to the next display, and the Shelf there
+  would sit between the two. So the Shelf on the right of two displays
+  side by side is on the right-hand one. A display that meets only part
+  of an edge (a built-in screen below one end of an external one) leaves
+  the edge open.
 
 ## Where its information comes from
 
-- **Windows:** app_server's socket (`$OLO_SOCKET`), as Deskbar uses it:
-  `ListWindows` once, then `Subscribe` for `WindowsChanged` events. The
-  Shelf never polls. When app_server restarts, the Shelf connects again
-  and asks for the list again.
+- **Windows and displays:** app_server's socket (`$OLO_SOCKET`), as
+  Deskbar uses it. The Shelf subscribes to `WindowsChanged`,
+  `WorkspaceChanged` and `OutputsChanged` first, then asks for the lists
+  once on a second connection, so a change that comes between the two
+  still reaches it. The Shelf never polls. When app_server restarts, the
+  Shelf connects again and asks for the lists again.
 - **Which app a window belongs to:** its `app_id`, matched as Deskbar
   matches it. Olo's own apps come from `olo_xdg::apps::our_app`, other
   apps from `desktop_entry::find_among` over `all_cached()`, and Chrome's

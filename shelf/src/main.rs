@@ -46,8 +46,12 @@ pub enum AppMsg {
     Outputs(Vec<OutputInfo>),
     Windows(Vec<WindowInfo>),
     Workspaces(Vec<DisplayWorkspace>),
-    /// The Shelf's window closed under it (its display went).
+    /// The Shelf's window or one of its strips closed under it: its
+    /// display went, or app_server refused it.
     Closed(olo_kit::WindowId),
+    /// The displays this program's Wayland connection knows changed: a
+    /// window that waited for one of them opens now.
+    Displays,
     /// The Shelf's file as the Shelf has it now (changed by its menu or
     /// by hand): along another edge, it opens again.
     File(Box<ShelfFile>),
@@ -88,13 +92,22 @@ impl Hub {
                 self.showing.clone_from(&s);
                 self.tell(view::Msg::Workspaces(s));
             }
-            // (Not one closed here to move it to another display.)
+            // A window the Hub closed itself (to move the Shelf, or a strip
+            // no longer wanted) is out of its lists already. Another one is
+            // dropped here, before its looper ends, and opened again where
+            // it is still wanted.
             AppMsg::Closed(id) => {
-                if self.shelf.as_ref().is_some_and(|(_, d)| d.id() == id) {
+                let shelf = self.shelf.as_ref().is_some_and(|(_, s)| s.id() == id);
+                let strips = self.catchers.len();
+                self.catchers.retain(|(_, c)| c.id() != id);
+                if shelf {
                     self.shelf = None;
+                }
+                if shelf || self.catchers.len() != strips {
                     self.place();
                 }
             }
+            AppMsg::Displays => self.place(),
             AppMsg::File(f) => {
                 // (Turned off: the Shelf goes.)
                 if !f.shown {
@@ -134,11 +147,23 @@ impl Hub {
     /// one: opened there, or moved there; and a strip along the same edge
     /// of every other display whose edge is open (`displays`).
     fn place(&mut self) {
+        // A window whose looper has ended is gone: app_server closed it,
+        // or the kit refused it as it opened.
+        if self.shelf.as_ref().is_some_and(|(_, s)| !s.is_open()) {
+            self.shelf = None;
+        }
+        self.catchers.retain(|(_, c)| c.is_open());
         let Some((on, others)) = displays(&self.outputs, self.file.edge, self.chosen.as_deref()) else { return };
         if self.chosen.as_ref().is_some_and(|c| *c != on) {
             self.chosen = None;
         }
-        if self.shelf.as_ref().is_none_or(|(at, _)| *at != on) {
+        // app_server can list a display before Wayland offers it to this
+        // program, and the kit refuses a window on a display it doesn't
+        // know yet. The Shelf stays where it is until the display comes
+        // (`AppMsg::Displays`), and the display it stays on gets no strip.
+        let known = olo_kit::display_names();
+        let knows = |name: &str| known.iter().any(|k| k.as_deref() == Some(name));
+        if knows(&on) && self.shelf.as_ref().is_none_or(|(at, _)| *at != on) {
             if let Some((_, old)) = self.shelf.take() {
                 old.close();
             }
@@ -152,6 +177,8 @@ impl Hub {
             shelf.messenger().send(view::Msg::Workspaces(self.showing.clone()));
             self.shelf = Some((on.clone(), shelf));
         }
+        let shelf_at = self.shelf.as_ref().map(|(at, _)| at.clone());
+        let others: Vec<String> = others.into_iter().filter(|o| Some(o) != shelf_at.as_ref()).collect();
         self.catchers.retain(|(at, c)| {
             let keep = others.contains(at);
             if !keep {
@@ -160,7 +187,7 @@ impl Hub {
             keep
         });
         for o in others {
-            if !self.catchers.iter().any(|(at, _)| *at == o) {
+            if knows(&o) && !self.catchers.iter().any(|(at, _)| *at == o) {
                 let c = catch::open(self.file.edge, o.clone());
                 self.catchers.push((o, c));
             }
@@ -169,7 +196,9 @@ impl Hub {
 }
 
 /// Which display the Shelf goes on, and which other displays get a strip
-/// along the same edge. Only displays whose edge is open in the middle,
+/// along the same edge. A display that mirrors another or is switched off
+/// takes no part: it isn't in the desktop, and app_server refuses a window
+/// on it. Of the rest, only displays whose edge is open in the middle,
 /// where the Shelf sits, take part (`outer`): the pointer passes through
 /// an edge two displays share, so it can't be pushed against it there,
 /// and the Shelf there would sit between them (macOS also keeps a side Dock
@@ -178,7 +207,7 @@ impl Hub {
 /// takes part; otherwise on the main display, or the first. If every
 /// display shares the edge, all of them take part.
 fn displays(outputs: &[OutputInfo], edge: Edge, chosen: Option<&str>) -> Option<(String, Vec<String>)> {
-    let shown: Vec<&OutputInfo> = outputs.iter().filter(|o| o.mirror_of.is_none()).collect();
+    let shown: Vec<&OutputInfo> = outputs.iter().filter(|o| o.in_desktop()).collect();
     let open: Vec<&OutputInfo> = shown.iter().copied().filter(|o| outer(o, edge, &shown)).collect();
     let open = if open.is_empty() { shown } else { open };
     let on = open.iter().find(|o| Some(o.name.as_str()) == chosen).or_else(|| open.iter().find(|o| o.main)).or(open.first())?.name.clone();
@@ -218,33 +247,42 @@ fn watch_server(proxy: olo_kit::Proxy) {
         .name("shelf-events".into())
         .spawn(move || {
             loop {
-                if let Ok(mut c) = Client::connect() {
-                    if let Ok(Reply::Outputs { outputs }) = c.request(&Request::Outputs) {
-                        proxy.send(AppMsg::Outputs(outputs));
-                    }
-                    if let Ok(Reply::Windows { windows }) = c.request(&Request::ListWindows) {
-                        proxy.send(AppMsg::Windows(windows));
-                    }
-                    if let Ok(Reply::Workspaces { displays, .. }) = c.request(&Request::Workspaces) {
-                        proxy.send(AppMsg::Workspaces(displays));
-                    }
-                    use olo_protocol::EventKind as K;
-                    if let Ok(events) = c.into_events_of(&[K::Windows, K::Workspace, K::Outputs]) {
-                        for e in events.flatten() {
-                            match e {
-                                Event::WindowsChanged { windows } => proxy.send(AppMsg::Windows(windows)),
-                                Event::WorkspaceChanged { displays, .. } => proxy.send(AppMsg::Workspaces(displays)),
-                                Event::OutputsChanged { outputs } => proxy.send(AppMsg::Outputs(outputs)),
-                                _ => {}
-                            }
-                        }
-                    }
-                }
+                follow(&proxy);
                 // (app_server gone: tried again in a second.)
                 std::thread::sleep(Duration::from_secs(1));
             }
         })
         .expect("thread");
+}
+
+/// One connection to app_server, for as long as it lasts. The Shelf
+/// subscribes to the events first and asks for the lists after, on a
+/// second connection, so a change that comes between the two still
+/// arrives as an event. Each event carries the whole list, so the last
+/// one read is the current one.
+fn follow(proxy: &olo_kit::Proxy) {
+    use olo_protocol::EventKind as K;
+    let Ok(watch) = Client::connect() else { return };
+    let Ok(events) = watch.into_events_of(&[K::Windows, K::Workspace, K::Outputs]) else { return };
+    let Ok(mut c) = Client::connect() else { return };
+    if let Ok(Reply::Outputs { outputs }) = c.request(&Request::Outputs) {
+        proxy.send(AppMsg::Outputs(outputs));
+    }
+    if let Ok(Reply::Windows { windows }) = c.request(&Request::ListWindows) {
+        proxy.send(AppMsg::Windows(windows));
+    }
+    if let Ok(Reply::Workspaces { displays, .. }) = c.request(&Request::Workspaces) {
+        proxy.send(AppMsg::Workspaces(displays));
+    }
+    drop(c);
+    for e in events.flatten() {
+        match e {
+            Event::WindowsChanged { windows } => proxy.send(AppMsg::Windows(windows)),
+            Event::WorkspaceChanged { displays, .. } => proxy.send(AppMsg::Workspaces(displays)),
+            Event::OutputsChanged { outputs } => proxy.send(AppMsg::Outputs(outputs)),
+            _ => {}
+        }
+    }
 }
 
 fn main() {
@@ -296,6 +334,7 @@ fn main() {
     olo_kit::run(APP_ID, move |app| {
         let proxy = olo_kit::proxy();
         olo_kit::instance::listen(APP_ID, proxy.clone());
+        olo_kit::on_displays_changed(|| olo_kit::proxy().send(AppMsg::Displays));
         watch_server(proxy);
         let mut hub = Hub { file, shelf: None, catchers: Vec::new(), chosen: None, outputs: Vec::new(), windows: None, showing: Vec::new() };
         olo_kit::message_handler(app, move |message, _| {
@@ -351,5 +390,16 @@ mod tests {
         let mut turned = [display("DP-1", (0, 0), (1920, 1080), 1.0, true), display("DP-2", (1080, 0), (1920, 1080), 1.0, false)];
         turned[0].rotation = 90;
         assert_eq!(displays(&turned, Edge::Right, None).unwrap(), ("DP-2".into(), vec![]));
+    }
+
+    /// A display switched off in Preferences is still listed, but
+    /// app_server refuses a window on it: the Shelf goes on the other one,
+    /// with no strip waiting on the dark one.
+    #[test]
+    fn a_display_switched_off_gets_neither_the_shelf_nor_a_strip() {
+        let mut two = [display("HDMI-A-1", (0, 0), (3840, 2160), 1.5, true), display("eDP-1", (2560, 0), (3024, 1890), 2.0, false)];
+        two[0].off = true;
+        assert_eq!(displays(&two, Edge::Bottom, None).unwrap(), ("eDP-1".into(), vec![]));
+        assert_eq!(displays(&two, Edge::Bottom, Some("HDMI-A-1")).unwrap(), ("eDP-1".into(), vec![]));
     }
 }
