@@ -87,6 +87,14 @@ The Shelf runs beside Olo's own programs and can't change them:
   older, the Trash opens in Tracker but takes no dropped files and has
   no Empty Trash. Olo's `main` let Tracker take both requests from
   other programs on 2026-12-13 (pull request #66), after that release.
+- **Keyboard hints after Esc.** While Olo's letters show (Control
+  pressed twice), the Shelf keeps its icons still so each letter stays
+  on its icon, and with Hide Automatically on it stays out. Olo doesn't
+  tell the Shelf when the letters close, and the Shelf finds out by
+  asking. After Esc with the pointer away from the Shelf, its icons
+  stay small, and a hiding Shelf stays out, until the pointer passes
+  over it or a window changes. With Olo v2026.12.16.2 and older, the
+  icons swell under the letters, so a letter can sit off its icon.
 
 ## Uninstall
 

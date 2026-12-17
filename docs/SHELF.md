@@ -122,6 +122,11 @@ Each icon:
   edge by the panel takes the pointer. The slide's speed is
   Off, Fast (the default, 0.12 s), Normal or Slow, chosen from the
   right-click menu and kept in `shelf.json`.
+- **Keyboard hints:** while app_server's letters show (Control pressed
+  twice), the icons stay at rest, unmagnified, so each letter stays on
+  its icon, and a Shelf that hides automatically stays out. Only with an
+  Olo whose kit says when a window's tree is read (`olo_tree_from`,
+  HACKING.md); with an older Olo the icons magnify under the letters.
 - **Icons:** found with `olo_xdg::find_icon` at the device size and
   drawn with `icons::paint`, one texture pixel to one device pixel, and
   kept per scale.
@@ -226,7 +231,9 @@ Each icon:
 - `patches/input-region.patch`: `WindowCx::set_input_region` as Olo's
   `main` has it (pull request #65), applied only to a release without it.
 - `shelf/build.rs` looks for `olo_kit::tracker::trash` (pull request #66)
-  in the release's kit and sets `olo_tracker_trash` where it is there.
+  in the release's kit and sets `olo_tracker_trash` where it is there,
+  and for `olo_kit::agent::tree_from` (v2026.12.17), setting
+  `olo_tree_from`.
 - Left out, since a separate program can't change Olo's: Deskbar's "List
   running applications", Preferences ▸ Shelf, and the Shelf among the
   launchers app_server gives a launch receipt (Known problems).

@@ -113,6 +113,20 @@ to `main.rs` or `catch.rs`:
 
     tools/plug-check work/olo-v2026.12.16.2
 
+`tools/hints-check TREE` checks that a letter of app_server's keyboard
+hints clicks the icon it is on. On a test desktop from the same
+checkout, it rests the pointer on an icon so the Shelf is magnified,
+presses Control twice, moves the pointer along the Shelf and off it,
+then types the letter of another icon and checks that its app starts.
+It does the same with the Shelf hiding automatically, typing the letter
+after the Shelf would have hidden. The apps of the starter set must be
+installed. A Shelf that magnifies under the letters, or hides while
+they show, misses both. Run it against a release with
+`agent::tree_from` (v2026.12.17 or later) after a change to the layout,
+magnification or hiding in `view.rs`:
+
+    tools/hints-check work/olo-v2026.12.17
+
 ## How it works
 
 The Shelf shows the applications the person keeps, a separator and the
@@ -287,6 +301,28 @@ choices behind it.
   the pointer leaves it (`hide_after_ms`) and comes back when the
   pointer reaches the edge by it, at the Animation speed (Fast, 0.12 s,
   by default). An open menu, a press or a drag keeps it out.
+- **Keyboard hints.** Control pressed twice letters what can be
+  clicked. app_server reads each icon's place from the Shelf's tree
+  once, when Control is let go the first time, and draws the letters
+  there until they close, so a letter shown over a magnified icon would
+  stay where that icon was. With an Olo whose kit tells a window that
+  its tree is being read (`agent::tree_from`, `olo_tree_from` in
+  `build.rs`, v2026.12.17 and later), the Shelf answers with its icons'
+  places at rest and shrinks them to rest (`ShelfView::read`). They
+  stay at rest wherever the pointer goes (`held`, `laid_pointer`).
+  app_server tells no one when the letters close, so the Shelf asks it
+  (`Request::Hints`, one question at a time): 1.1 s after the read
+  (`AHEAD`), when the pointer moves over the Shelf, when the windows
+  change and when the Shelf is due to hide. A Shelf that hides
+  automatically stays out while letters show, since a hidden icon takes
+  no click. An answer that no letters show, to a question asked within
+  1.1 s of the read, can come before the second press of Control, so the
+  Shelf asks again once that time is up. When the letters have gone, the
+  Shelf magnifies under the pointer again, or hides if the pointer has
+  left it. Esc pressed with the pointer away from the Shelf tells it
+  nothing: its icons stay at rest, and a hiding Shelf stays out, until
+  the pointer passes over it or a window changes. With an older Olo the
+  icons magnify under the letters, as before.
 - **On disk.** `~/.config/shelf/shelf.json` (`file::ShelfFile`:
   `shown`, `kept`, `folders`, `edge`, `size`, `magnification`,
   `autohide`, `speed`, `hide_after_ms`, `tilt_icons`) is written whole

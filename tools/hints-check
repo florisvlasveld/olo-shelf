@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+# Checks in a test desktop that a letter of app_server's keyboard hints
+# (Control pressed twice) clicks the Shelf icon it is on, after the
+# pointer has moved since the letters came up.
+#
+#   tools/hints-check TREE [SHELF]
+#
+# TREE   a checkout tools/build prepared (work/olo-TAG, or its --tree),
+#        with olo-app-server and olo-bus in its target/debug (HACKING.md,
+#        Testing).
+# SHELF  the program to run: TREE/target/debug/shelf unless given.
+#
+# The Shelf starts with its starter set, so the apps in it must be
+# installed (Olo's own: Tracker, Terminal, Chrome, Mail, Calendar, To-Do,
+# Preferences). It needs seven icons at least, the Trash among them. Two
+# cases:
+#
+# 1. The pointer rests on the fourth icon, magnified, as Control is
+#    pressed twice. It moves along the Shelf and off it, and the sixth
+#    icon's letter is typed. A Shelf that magnifies under the letters
+#    has moved its icons out from under them, and the click misses.
+# 2. The same with the Shelf hiding by itself, the fifth icon's letter
+#    typed two seconds after the pointer left. A Shelf that hid takes
+#    no click where its icons were, and the click misses.
+#
+# Each case passes when the app picked is starting or running within 20
+# seconds (its icon's state, from the Shelf's tree). The last line says
+# how many cases missed; the exit status is 1 if any did.
+set -u
+TREE=$(cd "${1:?usage: tools/hints-check TREE [SHELF]}" && pwd)
+SHELF=${2:-$TREE/target/debug/shelf}
+NAME=shelf-hints
+export TSESSION_DIR=${TSESSION_DIR:-$(dirname "$TREE")/ts}
+TS="$TREE/tools/dev/tsession"
+mkdir -p -m 700 "$TSESSION_DIR"
+[ -x "$SHELF" ] || { echo "hints-check: no program at $SHELF" >&2; exit 2; }
+
+ipc() { "$TS" ipc "$NAME" "$1"; }
+move() { "$TS" move "$NAME" "$1" "$2" > /dev/null; }
+# (From one program, as a person's keys come: two `tsession key` calls,
+# a program started for each, can come further apart than a double press
+# may.)
+ctrl_twice() {
+    /usr/bin/python3 - "$OLO_SOCKET" << 'EOF'
+import json, socket, sys, time
+for pressed in (True, False, True, False):
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(sys.argv[1])
+    s.sendall((json.dumps({"type": "synthetic", "events": [{"type": "key", "key": 29, "pressed": pressed}]}) + "\n").encode())
+    s.makefile().readline()
+    s.close()
+    time.sleep(0.03)
+EOF
+}
+esc() { "$TS" key "$NAME" 1 > /dev/null; }
+
+# Types a letter as its evdev key (on a US keyboard), as a person would.
+letter() {
+    local code
+    code=$(/usr/bin/python3 -c "
+import sys
+rows = [(16, 'qwertyuiop'), (30, 'asdfghjkl'), (44, 'zxcvbnm')]
+print(next(first + row.index(sys.argv[1]) for first, row in rows if sys.argv[1] in row))" "$1")
+    "$TS" key "$NAME" "$code" > /dev/null
+}
+
+# The letters showing, one a line: "LABEL X Y W H NAME".
+letters() {
+    ipc '{"type":"hints"}' | /usr/bin/python3 -c "
+import json, sys
+for h in json.load(sys.stdin).get('hints', []):
+    print(h['label'], round(h['x'] + h['width'] / 2), round(h['y'] + h['height'] / 2), round(h['width']), round(h['height']), h.get('name') or '')"
+}
+
+# Waits up to 20 s for letters to show (or, with `none`, to go).
+await_letters() {
+    for _ in $(seq 1 100); do
+        if [ "${1:-}" = none ]; then [ -z "$(letters)" ] && return 0; else [ -n "$(letters)" ] && return 0; fi
+        sleep 0.2
+    done
+    return 1
+}
+
+# The letter on the Shelf icon named $1; through the Shelf's own letter
+# first when there were too many to letter each icon at once.
+letter_for() {
+    local found
+    await_letters || return 1
+    found=$(letters | awk -v n="$1" '{ l = $1; $1 = $2 = $3 = $4 = $5 = ""; sub(/^ +/, ""); if ($0 == n) print l }')
+    if [ -z "$found" ]; then
+        found=$(letters | awk '$6 == "Shelf" { print $1 }')
+        [ -n "$found" ] || return 1
+        letter "$found"
+        sleep 0.5
+        found=$(letters | awk -v n="$1" '{ l = $1; $1 = $2 = $3 = $4 = $5 = ""; sub(/^ +/, ""); if ($0 == n) print l }')
+    fi
+    [ -n "$found" ] && echo "$found"
+}
+
+RUN=""
+# The state the Shelf's tree gives the icon named $1 ("running", "not
+# running", …), from its kit's socket.
+state_of() {
+    /usr/bin/python3 - "$RUN/olo-menus-$PID.sock" "$1" << 'EOF'
+import json, socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(5)
+s.connect(sys.argv[1])
+s.sendall(b'{"tree":true}\n')
+data = b""
+while not data.endswith(b"\n"):
+    part = s.recv(65536)
+    if not part:
+        break
+    data += part
+for tree in json.loads(data):
+    for n in tree.get("nodes", []):
+        if n.get("role") == "Button" and n.get("name") == sys.argv[2]:
+            print((n.get("value") or "").split(";")[0])
+            sys.exit(0)
+EOF
+}
+
+MISSED=0
+# Waits up to 20 s for the app named $2 to be starting or running.
+expect_started() {
+    local case=$1 app=$2 got=""
+    for _ in $(seq 1 100); do
+        got=$(state_of "$app")
+        case $got in starting* | running*) break ;; esac
+        sleep 0.2
+    done
+    case $got in
+        starting* | running*) echo "ok      $case: $app is $got" ;;
+        *)
+            echo "MISSED  $case: $app is ${got:-not on the Shelf}"
+            MISSED=$((MISSED + 1))
+            ;;
+    esac
+}
+
+# (A fresh test desktop each time: tsession keeps one's folder, and with
+# it the Shelf's file, which the second case leaves hiding.)
+DESK=$TSESSION_DIR/desks/$NAME
+"$TS" stop "$NAME" > /dev/null 2>&1
+rm -rf "$DESK"
+"$TS" start "$NAME" 1280x800 --light --scale 1 --owner none > /dev/null
+trap '"$TS" stop "$NAME" > /dev/null; rm -rf "$DESK"' EXIT
+ipc "$(ipc '{"type":"get_settings"}' | /usr/bin/python3 -c "import json,sys; s=json.load(sys.stdin)['settings']; s['keyboard']['hints']=True; print(json.dumps({'type':'set_settings','settings':s}))")" > /dev/null
+PID=$("$TS" run "$NAME" "$SHELF" | awk '{ print $NF }')
+eval "$("$TS" env "$NAME" | grep -E '^export (XDG_RUNTIME_DIR|XDG_CONFIG_HOME|OLO_SOCKET)=')"
+RUN=$XDG_RUNTIME_DIR
+FILE=$XDG_CONFIG_HOME/shelf/shelf.json
+
+# Where the icons are at rest: lettered with the pointer away.
+for _ in $(seq 1 100); do [ -f "$FILE" ] && [ -S "$RUN/olo-menus-$PID.sock" ] && break; sleep 0.2; done
+sleep 2
+move 640 300
+ctrl_twice
+await_letters || { echo "hints-check: no letters came up" >&2; exit 2; }
+mapfile -t ICONS < <(letters | awk '$3 > 600' | sort -k2 -n)
+esc
+await_letters none
+[ "${#ICONS[@]}" -ge 7 ] || { echo "hints-check: the Shelf has ${#ICONS[@]} icons; it needs seven at least" >&2; exit 2; }
+x_of() { echo "${ICONS[$1]}" | awk '{ print $2 }'; }
+y_of() { echo "${ICONS[$1]}" | awk '{ print $3 }'; }
+name_of() { echo "${ICONS[$1]}" | awk '{ $1 = $2 = $3 = $4 = $5 = ""; sub(/^ +/, ""); print }'; }
+
+# Rests the pointer on icon $1, the Shelf magnified under it.
+rest_on() {
+    sleep 1.5
+    move "$(x_of "$1")" "$(y_of "$1")"
+    sleep 0.3
+    move $(($(x_of "$1") + 1)) "$(y_of "$1")"
+    sleep 0.6
+}
+
+# 1. Magnified as the letters come up, then moved along and off.
+rest_on 3
+ctrl_twice
+WANT=$(name_of 5)
+L=$(letter_for "$WANT") || { echo "hints-check: no letter for $WANT" >&2; exit 2; }
+move "$(x_of 6)" "$(y_of 6)"
+sleep 0.3
+move 640 300
+sleep 1
+letter "$L"
+expect_started "magnified, then the pointer moved along and off" "$WANT"
+
+# 2. Hiding by itself, the pointer gone for two seconds (it hides 0.25 s
+# after the pointer leaves).
+/usr/bin/python3 -c "
+import json, sys
+d = json.load(open(sys.argv[1]))
+d['autohide'] = True
+json.dump(d, open(sys.argv[1], 'w'), indent=2)" "$FILE"
+move 640 300
+sleep 2
+move "$(x_of 3)" 799
+sleep 0.5
+rest_on 3
+ctrl_twice
+WANT=$(name_of 4)
+L=$(letter_for "$WANT") || { echo "hints-check: no letter for $WANT" >&2; exit 2; }
+move 640 300
+sleep 2
+letter "$L"
+expect_started "hiding by itself, the pointer gone" "$WANT"
+
+echo "$MISSED of 2 cases missed"
+[ "$MISSED" = 0 ]

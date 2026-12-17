@@ -18,7 +18,7 @@ use std::{
     collections::{HashMap, HashSet},
     path::PathBuf,
     sync::{Arc, OnceLock},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use olo_folder_view::launchers;
@@ -54,6 +54,11 @@ const STARTING: Duration = Duration::from_secs(10);
 /// How long the dot under a starting app takes to brighten and dim
 /// again, in seconds.
 const PULSE: f64 = 1.0;
+/// app_server reads the Shelf for its keyboard hints as Control is let
+/// go the first time, and keeps what it read for one second, waiting for
+/// a second press. Within this long of a read, an answer that no letters
+/// show may come before that second press (`ShelfView::read`).
+const AHEAD: Duration = Duration::from_millis(1100);
 
 /// What the Shelf's window is told.
 pub enum Msg {
@@ -96,6 +101,16 @@ pub enum Msg {
     /// An icon dragged off the Shelf was let go: where (None: off the
     /// Shelf, or anywhere that didn't take it).
     Lifted(Option<DragAction>),
+    /// Whether app_server's keyboard hints showed when it was asked at
+    /// `asked` (`ShelfView::read`).
+    Hints {
+        letters: bool,
+        asked: Instant,
+    },
+    /// `AHEAD` has passed since the Shelf's tree was read: time to ask
+    /// whether the letters show.
+    #[cfg(olo_tree_from)]
+    HintsDue,
 }
 
 /// A file in a kept folder's menu.
@@ -339,6 +354,12 @@ pub struct ShelfView {
     pointer: Option<f32>,
     /// Where it was last, for icons easing back after it left.
     last_x: f32,
+    /// When the Shelf's tree was last read, while its icons stay at rest
+    /// for app_server's keyboard hints (`read`).
+    held: Option<Instant>,
+    /// Asking app_server whether its keyboard hints show (one question
+    /// at a time).
+    asking: bool,
     /// The icon under the pointer, whose tip shows.
     hovered: Option<(String, Bounds<Pixels>)>,
     /// That icon was pressed, or its menu opened, since the pointer came
@@ -436,6 +457,8 @@ impl ShelfView {
             showing: Vec::new(),
             pointer: None,
             last_x: 0.0,
+            held: None,
+            asking: false,
             hovered: None,
             quiet: false,
             mag: Ease::at(0.0),
@@ -457,7 +480,77 @@ impl ShelfView {
             _watches: watches,
         };
         v.resolve_files(false, cx);
+        // (An Olo with `agent::tree_from`, `build.rs`.)
+        #[cfg(olo_tree_from)]
+        {
+            let view = cx.view_ref();
+            agent::tree_from(cx, move |cx, reply| view.update(cx, move |v: &mut ShelfView, cx| v.read(reply, cx)));
+        }
         v
+    }
+
+    /// The Shelf's tree is read, for app_server's keyboard hints (Control
+    /// pressed twice) or by an agent. The keyboard hints draw each letter
+    /// where they read its icon, until the letters go, and typing one
+    /// clicks the middle of that place. So the Shelf answers with its
+    /// icons where they are at rest, brings them back to rest, and keeps
+    /// them there, not magnified, until app_server says no letters show
+    /// (`Request::Hints`). A Shelf that hides by itself stays out
+    /// meanwhile, since a letter on a hidden icon would click the window
+    /// behind it. It asks as the pointer moves on the Shelf, when it is
+    /// due to hide, when a window changes (a letter picked or a click
+    /// often moves the focus), and once `AHEAD` after the read.
+    /// app_server reads as Control is let go the first time, for a second
+    /// press, so an answer asked within `AHEAD` of the read doesn't let
+    /// the icons go. Whatever the pointer does meanwhile, the icons stay
+    /// under their letters. Esc, pressed with the pointer off the Shelf,
+    /// tells it nothing: it hides once one of those comes.
+    #[cfg(olo_tree_from)]
+    fn read(&mut self, mut reply: agent::TreeReply, cx: &mut Cx<Self>) {
+        let tiles = self.tiles();
+        let slots = self.slots(&tiles);
+        let along = self.along(cx);
+        let rest = layout::lay_out(&self.shape(&tiles, &slots, along), None, 0.0, self.slide_by(self.slide.to));
+        let at: HashMap<&str, Bounds<Pixels>> = slots
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| match s {
+                Slot::Tile(t) => Some((tiles[*t].key.as_str(), self.bounds(rest.cells[i].icon(rest.baseline)))),
+                _ => None,
+            })
+            .collect();
+        // (Each icon's button says its key last, `Tile::said`.)
+        for node in reply.nodes() {
+            let key = node.value.as_deref().and_then(|v| v.rsplit_once("; key ")).map(|(_, k)| k);
+            if node.role == "Button"
+                && let Some(b) = key.and_then(|k| at.get(k))
+            {
+                (node.x, node.y) = (f32::from(b.origin.x), f32::from(b.origin.y));
+                (node.width, node.height) = (f32::from(b.size.width), f32::from(b.size.height));
+            }
+        }
+        reply.finish(cx);
+        tracing::debug!("the Shelf's tree was read: its icons stay at rest");
+        self.held = Some(Instant::now());
+        self.mag.toward(0.0, self.speed());
+        cx.after(AHEAD, Msg::HintsDue);
+        cx.invalidate();
+    }
+
+    /// Asks app_server whether its keyboard hints show, on a worker,
+    /// unless a question is out already.
+    fn ask_hints(&mut self, cx: &mut Cx<Self>) {
+        if !self.asking {
+            self.asking = true;
+            let asked = Instant::now();
+            cx.work(hints_showing, move |letters| Msg::Hints { letters, asked });
+        }
+    }
+
+    /// Where the icons are laid out for the pointer: where it is, or at
+    /// rest while app_server's keyboard hints may show (`read`).
+    fn laid_pointer(&self) -> Option<f32> {
+        if self.held.is_some() { None } else { self.pointer }
     }
 
     /// Whether `tile`'s icon is drawn tilted, if it is another program's
@@ -699,11 +792,20 @@ impl ShelfView {
     fn tile_at(&self, tiles: &[Tile], along: f32, x: f32, settled: bool) -> Option<(usize, Bounds<Pixels>)> {
         let slots = self.slots(tiles);
         let shape = self.shape(tiles, &slots, along);
-        let (i, icon) = if settled {
+        let (i, icon) = if settled && self.held.is_some() {
+            // (Held at rest, the icons don't move under the pointer: the
+            // tip goes over the icon where it is.)
+            let laid = layout::lay_out(&shape, None, 0.0, self.slide_by(self.slide.to));
+            let i = laid.at(x)?;
+            (i, laid.cells[i].icon(laid.baseline))
+        } else if settled {
             layout::tip_spot(&shape, x, self.mag.to, self.slide_by(self.slide.to))?
         } else {
             let now = olo_kit::moment_now();
-            let laid = layout::lay_out(&shape, self.pointer.or(Some(x)), self.mag.value(now), self.slide_by(self.slide.value(now)));
+            // (Held, they ease back to rest from where they were
+            // magnified, as drawn.)
+            let pointer = if self.held.is_some() { Some(self.last_x) } else { self.pointer.or(Some(x)) };
+            let laid = layout::lay_out(&shape, pointer, self.mag.value(now), self.slide_by(self.slide.value(now)));
             let i = laid.at(x)?;
             (i, laid.cells[i].icon(laid.baseline))
         };
@@ -714,7 +816,7 @@ impl ShelfView {
     /// Where `key`'s icon will be once still, on the surface.
     fn bounds_of(&self, tiles: &[Tile], along: f32, key: &str) -> Option<Bounds<Pixels>> {
         let slots = self.slots(tiles);
-        let laid = layout::lay_out(&self.shape(tiles, &slots, along), self.pointer, self.mag.to, self.slide_by(self.slide.to));
+        let laid = layout::lay_out(&self.shape(tiles, &slots, along), self.laid_pointer(), self.mag.to, self.slide_by(self.slide.to));
         let i = slots.iter().position(|s| matches!(s, Slot::Tile(t) if tiles[*t].key == key))?;
         Some(self.bounds(laid.cells[i].icon(laid.baseline)))
     }
@@ -767,10 +869,15 @@ impl ShelfView {
         self.show(cx);
         let along = self.along(cx);
         self.pointer = Some(x);
-        self.last_x = x;
-        if self.file.magnified().is_some() {
-            self.mag.toward(1.0, self.speed());
-            cx.invalidate();
+        if self.held.is_some() {
+            // (Held at rest for the keyboard hints: are they still up?)
+            self.ask_hints(cx);
+        } else {
+            self.last_x = x;
+            if self.file.magnified().is_some() {
+                self.mag.toward(1.0, self.speed());
+                cx.invalidate();
+            }
         }
         self.hover(along, x, false, cx);
     }
@@ -1457,6 +1564,13 @@ fn request(req: Request) {
     });
 }
 
+/// Whether app_server's keyboard hints show (none when it can't be
+/// asked). On a worker.
+fn hints_showing() -> bool {
+    let asked = olo_protocol::Client::connect().ok().and_then(|mut c| c.request(&Request::Hints).ok());
+    matches!(asked, Some(olo_protocol::Reply::Hints { hints }) if !hints.is_empty())
+}
+
 /// Whether Ctrl or Super was held as the icon was clicked (app_server's
 /// word: the Shelf never has the keyboard). On a worker.
 fn command_held() -> bool {
@@ -1727,6 +1841,11 @@ impl View for ShelfView {
             Msg::Windows(w) => {
                 self.windows_read = true;
                 self.set_windows(w);
+                // (A letter picked or a click puts the letters away, and
+                // most often moves the focus: are they still up?)
+                if self.held.is_some() {
+                    self.ask_hints(cx);
+                }
             }
             Msg::Workspaces(s) => {
                 self.showing = s;
@@ -1774,6 +1893,13 @@ impl View for ShelfView {
                 if n != self.hide_asked || self.pointer.is_some() || self.menu.is_some() || self.press.is_some() || self.dropping.is_some() || !self.file.autohide {
                     return;
                 }
+                // Hidden, its icons take no clicks, so a letter on one
+                // would click the window behind it. It stays out until
+                // app_server says no letters show (`read`), then hides.
+                if self.held.is_some() {
+                    self.ask_hints(cx);
+                    return;
+                }
                 self.slide.toward(0.0, self.speed());
             }
             Msg::Warmed => return,
@@ -1790,6 +1916,39 @@ impl View for ShelfView {
                     self.hover(along, x, true, cx);
                 }
                 return;
+            }
+            #[cfg(olo_tree_from)]
+            Msg::HintsDue => {
+                if self.held.is_some() {
+                    self.ask_hints(cx);
+                }
+                return;
+            }
+            Msg::Hints { letters, asked } => {
+                self.asking = false;
+                let Some(read) = self.held else { return };
+                if letters {
+                    return;
+                }
+                // (Asked before a second press could have come: asked
+                // again once it can't.)
+                if asked < read + AHEAD {
+                    if Instant::now() >= read + AHEAD {
+                        self.ask_hints(cx);
+                    }
+                    return;
+                }
+                // No letters show: the icons follow the pointer again, or
+                // (the pointer gone) the Shelf hides if it hides by itself.
+                self.held = None;
+                if let Some(x) = self.pointer {
+                    self.last_x = x;
+                    if self.file.magnified().is_some() {
+                        self.mag.toward(1.0, self.speed());
+                    }
+                } else if self.menu.is_none() && self.dropping.is_none() && self.press.is_none() && self.lifted.is_none() {
+                    self.hide_soon(cx);
+                }
             }
             Msg::MenuClosed => {
                 self.menu = None;
@@ -2011,7 +2170,8 @@ impl View for ShelfView {
         // screen's edge by the panel; out, the panel, the strip between it
         // and the edge and the icons magnified over it. (A drag takes the
         // pointer with it wherever it goes.)
-        let target = layout::lay_out(&shape, self.pointer, if self.pointer.is_some() { self.mag.to } else { 0.0 }, self.slide_by(self.slide.to));
+        let laid_pointer = self.laid_pointer();
+        let target = layout::lay_out(&shape, laid_pointer, if laid_pointer.is_some() { self.mag.to } else { 0.0 }, self.slide_by(self.slide.to));
         let region = if self.slide.to <= 0.0 {
             let [x, _, w, _] = target.panel;
             [x, height - 1.0, w, 1.0]
@@ -2031,7 +2191,7 @@ impl View for ShelfView {
             slots,
             shape,
             turn,
-            pointer: self.pointer.or_else(|| (self.mag.to > 0.0 || self.mag.moving(olo_kit::moment_now())).then_some(self.last_x)),
+            pointer: laid_pointer.or_else(|| (self.mag.to > 0.0 || self.mag.moving(olo_kit::moment_now())).then_some(self.last_x)),
             mag: self.mag,
             slide: self.slide,
             // (As the hit testing has it: `slide_by`.)
