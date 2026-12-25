@@ -8,7 +8,9 @@
 //! On olo-kit: the app's looper (`Hub`) keeps the connection to
 //! app_server and opens the Shelf on the main display, and on each other
 //! display a strip a point deep along the same edge (`catch::Catcher`):
-//! the pointer pushed against it a moment moves the Shelf there. The
+//! the pointer pushed against it a moment moves the Shelf there. Each
+//! strip, and the Shelf's own while it hides, takes the pointer along its
+//! edge but where another display or Deskbar meets it (`reach`). The
 //! Shelf's window (`view::ShelfView`, on a looper of its own) is told every
 //! change of the windows and the workspaces as an event says it, and
 //! draws only then and while something moves under the pointer. At rest
@@ -19,6 +21,7 @@ mod apps;
 mod catch;
 mod file;
 mod layout;
+mod reach;
 #[cfg(test)]
 #[path = "../../../tools/dev/test_dir.rs"]
 mod test_dir;
@@ -34,6 +37,7 @@ use olo_protocol::{Client, DisplayWorkspace, Event, OutputInfo, Reply, Request, 
 use crate::{
     catch::Catcher,
     file::{Edge, ShelfFile},
+    reach::{Deskbar, Reach},
     view::ShelfView,
 };
 
@@ -58,6 +62,8 @@ pub enum AppMsg {
     /// The pointer pushed against this display's edge: the Shelf goes
     /// there.
     Catch(String),
+    /// Where Deskbar is, as app_server's settings have it.
+    Deskbar(Deskbar),
 }
 
 /// The app's looper: what app_server says, kept to hand the Shelf's
@@ -75,6 +81,8 @@ struct Hub {
     /// until it knows which of its apps run).
     windows: Option<Vec<WindowInfo>>,
     showing: Vec<DisplayWorkspace>,
+    /// Where Deskbar is, once app_server has said.
+    deskbar: Option<Deskbar>,
 }
 
 impl Hub {
@@ -124,6 +132,12 @@ impl Hub {
             AppMsg::Catch(output) => {
                 self.chosen = Some(output);
                 self.place();
+            }
+            AppMsg::Deskbar(d) => {
+                if self.deskbar != Some(d) {
+                    self.deskbar = Some(d);
+                    self.tell_reaches();
+                }
             }
         }
     }
@@ -192,6 +206,24 @@ impl Hub {
                 self.catchers.push((o, c));
             }
         }
+        self.tell_reaches();
+    }
+
+    /// The Shelf and each strip told where along its edge it takes the
+    /// pointer (`reach`). Each takes it in only when that changed.
+    fn tell_reaches(&self) {
+        let shown: Vec<&OutputInfo> = self.outputs.iter().filter(|o| o.in_desktop()).collect();
+        let of = |at: &str| shown.iter().find(|o| o.name == at).and_then(|o| Reach::of(o, self.file.edge, &shown, self.deskbar));
+        if let Some((at, shelf)) = &self.shelf
+            && let Some(r) = of(at)
+        {
+            shelf.messenger().send(view::Msg::Reach(r));
+        }
+        for (at, c) in &self.catchers {
+            if let Some(r) = of(at) {
+                c.messenger().send(catch::Msg::Reach(r));
+            }
+        }
     }
 }
 
@@ -215,33 +247,19 @@ fn displays(outputs: &[OutputInfo], edge: Edge, chosen: Option<&str>) -> Option<
     Some((on, others))
 }
 
-/// A display's place on the desktop, in points: x, y, width, height.
-fn rect(o: &OutputInfo) -> Option<[i32; 4]> {
-    let m = o.current_mode.as_ref()?;
-    let (w, h) = if o.rotation % 180 == 90 { (m.height, m.width) } else { (m.width, m.height) };
-    let scale = if o.scale > 0.0 { o.scale } else { 1.0 };
-    Some([o.position.0, o.position.1, (f64::from(w) / scale).round() as i32, (f64::from(h) / scale).round() as i32])
-}
-
 /// Whether the middle of `o`'s `edge`, where the Shelf sits, is open: no
 /// other display of `all` meets it there. A display that meets only part
 /// of the edge leaves the rest open (a built-in screen below one end of
-/// an external one doesn't take the external one's Shelf). (Within a
-/// point: at a fractional scale a display's size in points is rounded.)
+/// an external one doesn't take the external one's Shelf).
 fn outer(o: &OutputInfo, edge: Edge, all: &[&OutputInfo]) -> bool {
-    let Some([x, y, w, h]) = rect(o) else { return true };
-    let meets = |a: i32, b: i32| (a - b).abs() <= 1;
-    let (mid_x, mid_y) = (x + w / 2, y + h / 2);
-    !all.iter().filter(|p| p.name != o.name).filter_map(|p| rect(p)).any(|[px, py, pw, ph]| match edge {
-        Edge::Bottom => meets(py, y + h) && (px..px + pw).contains(&mid_x),
-        Edge::Left => meets(px + pw, x) && (py..py + ph).contains(&mid_y),
-        Edge::Right => meets(px, x + w) && (py..py + ph).contains(&mid_y),
-    })
+    let Some([_, _, w, h]) = reach::rect(o) else { return true };
+    let mid = if edge.side() { h / 2 } else { w / 2 };
+    !reach::shared(o, edge, all).iter().any(|[a, b]| (*a..*b).contains(&mid))
 }
 
-/// Follows app_server: the displays, the windows and the workspaces,
-/// listed once and then as events say they changed; connected again if
-/// app_server restarts.
+/// Follows app_server: the displays, the windows, the workspaces and
+/// where Deskbar is, listed once and then as events say they changed;
+/// connected again if app_server restarts.
 fn watch_server(proxy: olo_kit::Proxy) {
     std::thread::Builder::new()
         .name("shelf-events".into())
@@ -263,7 +281,7 @@ fn watch_server(proxy: olo_kit::Proxy) {
 fn follow(proxy: &olo_kit::Proxy) {
     use olo_protocol::EventKind as K;
     let Ok(watch) = Client::connect() else { return };
-    let Ok(events) = watch.into_events_of(&[K::Windows, K::Workspace, K::Outputs]) else { return };
+    let Ok(events) = watch.into_events_of(&[K::Windows, K::Workspace, K::Outputs, K::Settings]) else { return };
     let Ok(mut c) = Client::connect() else { return };
     if let Ok(Reply::Outputs { outputs }) = c.request(&Request::Outputs) {
         proxy.send(AppMsg::Outputs(outputs));
@@ -274,12 +292,17 @@ fn follow(proxy: &olo_kit::Proxy) {
     if let Ok(Reply::Workspaces { displays, .. }) = c.request(&Request::Workspaces) {
         proxy.send(AppMsg::Workspaces(displays));
     }
+    if let Ok(Reply::Settings { settings }) = c.request(&Request::GetSettings) {
+        proxy.send(AppMsg::Deskbar(Deskbar::of(&settings.deskbar)));
+    }
     drop(c);
     for e in events.flatten() {
         match e {
             Event::WindowsChanged { windows } => proxy.send(AppMsg::Windows(windows)),
             Event::WorkspaceChanged { displays, .. } => proxy.send(AppMsg::Workspaces(displays)),
             Event::OutputsChanged { outputs } => proxy.send(AppMsg::Outputs(outputs)),
+            // (Any setting changed: the Hub looks only at Deskbar's place.)
+            Event::SettingsChanged { settings } => proxy.send(AppMsg::Deskbar(Deskbar::of(&settings.deskbar))),
             _ => {}
         }
     }
@@ -336,7 +359,7 @@ fn main() {
         olo_kit::instance::listen(APP_ID, proxy.clone());
         olo_kit::on_displays_changed(|| olo_kit::proxy().send(AppMsg::Displays));
         watch_server(proxy);
-        let mut hub = Hub { file, shelf: None, catchers: Vec::new(), chosen: None, outputs: Vec::new(), windows: None, showing: Vec::new() };
+        let mut hub = Hub { file, shelf: None, catchers: Vec::new(), chosen: None, outputs: Vec::new(), windows: None, showing: Vec::new(), deskbar: None };
         olo_kit::message_handler(app, move |message, _| {
             if let Ok(m) = message.downcast::<AppMsg>() {
                 hub.message(*m);
@@ -353,7 +376,7 @@ mod tests {
     use super::*;
 
     /// A display as app_server lists it: `w` × `h` pixels at `scale`.
-    fn display(name: &str, at: (i32, i32), (w, h): (i32, i32), scale: f64, main: bool) -> OutputInfo {
+    pub(crate) fn display(name: &str, at: (i32, i32), (w, h): (i32, i32), scale: f64, main: bool) -> OutputInfo {
         let mode = serde_json::json!({ "width": w, "height": h, "refresh": 60000 });
         serde_json::from_value(serde_json::json!({
             "name": name, "make": "", "model": "", "physical_size_mm": [0, 0], "modes": [mode],

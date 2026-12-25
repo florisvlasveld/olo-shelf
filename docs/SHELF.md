@@ -116,10 +116,18 @@ Each icon:
   thirds: 48 to 112), at most 128 points.
 - **Hiding automatically:** off by default. When it is on, the Shelf
   keeps no room from windows (no exclusive zone) and slides off its
-  edge. It comes back the moment the pointer reaches the edge by the
-  panel, and slides away 0.25 s after the pointer leaves it
-  (`hide_after_ms`). While hidden, only a one-point strip along the
-  edge by the panel takes the pointer. The slide's speed is
+  edge. It comes back the moment the pointer reaches the edge, anywhere
+  along it, and slides away 0.25 s after the pointer leaves it
+  (`hide_after_ms`). While it hides, a one-point strip along the edge
+  takes the pointer, and it still does while the Shelf is out, so the
+  pointer can come along the edge to the panel. Beside the panel the
+  icons stay at rest, no tip shows and a click does nothing. The strip
+  leaves out each stretch of the edge another display meets, since the
+  pointer goes on to that display instead of stopping there, and it
+  leaves out Deskbar's corner. Along the bottom, that is the width of
+  Deskbar's column. Along a side, it is the edge from Deskbar's corner
+  to the panel, because only Deskbar knows how far its column reaches.
+  The slide's speed is
   Off, Fast (the default, 0.12 s), Normal or Slow, chosen from the
   right-click menu and kept in `shelf.json`.
 - **Keyboard hints:** while app_server's letters show (Control pressed
@@ -149,17 +157,19 @@ Each icon:
 - **Displays:** one Shelf, on the main display when it starts. Every
   other display has a clear strip one point deep along the same edge
   (`catch::Catcher`); the pointer pushed against it for 0.3 s moves the
-  Shelf there, as on macOS. When that display goes, the Shelf goes back
-  to the main one. If the Shelf was on the main display when it was
-  unplugged, it goes back there when the display is plugged in again,
-  and every other display gets its strip back. A display that mirrors
-  another or is switched off gets neither. An edge shared with another
-  display in its middle, where the Shelf sits, doesn't count: the
-  pointer passes through it to the next display, and the Shelf there
-  would sit between the two. So the Shelf on the right of two displays
-  side by side is on the right-hand one. A display that meets only part
-  of an edge (a built-in screen below one end of an external one) leaves
-  the edge open.
+  Shelf there, as on macOS. Like the Shelf's own strip, it leaves out
+  the stretches another display meets and Deskbar's corner. Along a
+  side, it keeps to the half of the edge away from Deskbar's corner.
+  When that display goes, the Shelf goes back to the main one. If the
+  Shelf was on the main display when it was unplugged, it goes back
+  there when the display is plugged in again, and every other display
+  gets its strip back. A display that mirrors another or is switched off
+  gets neither. An edge shared with another display in its middle, where
+  the Shelf sits, doesn't count: the pointer passes through it to the
+  next display, and the Shelf there would sit between the two. So the
+  Shelf on the right of two displays side by side is on the right-hand
+  one. A display that meets only part of an edge (a built-in screen
+  below one end of an external one) leaves the edge open.
 
 ## Where its information comes from
 
@@ -251,8 +261,8 @@ Each icon:
 6. **Edges:** the bottom, the left or the right.
 7. **The first start** keeps a starter set of apps (above).
 8. **Hiding automatically**, with a choice of animation speed. The Shelf
-   appears at once when the pointer reaches its edge and hides soon after
-   it leaves.
+   appears at once when the pointer reaches its edge, anywhere along it,
+   and hides soon after it leaves.
 9. **Displays:** one Shelf, on the display the pointer pushes against.
 10. **Settings:** in the Shelf's own menu (Magnification, Icon Size,
     Tilt Other Apps’ Icons, Position on Screen, Hide Automatically and

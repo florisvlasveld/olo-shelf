@@ -35,6 +35,7 @@ use crate::{
     apps::{self, FileApp, Item, Known, Space},
     file::{self, Edge, Magnification, ShelfFile, Speed},
     layout::{self, Cell, Shape, Turn},
+    reach::Reach,
     tilted::{self, Tilted},
     words,
 };
@@ -111,6 +112,8 @@ pub enum Msg {
     /// whether the letters show.
     #[cfg(olo_tree_from)]
     HintsDue,
+    /// Where along its edge its display takes the pointer (`reach`).
+    Reach(Reach),
 }
 
 /// A file in a kept folder's menu.
@@ -352,6 +355,15 @@ pub struct ShelfView {
     showing: Vec<DisplayWorkspace>,
     /// How far along the Shelf the pointer is while it's on it.
     pointer: Option<f32>,
+    /// The pointer is on the strip along the edge, past the panel's ends:
+    /// the Shelf stays out, but no icon grows and no tip shows.
+    beside: bool,
+    /// Where along its edge its display takes the pointer, once the app
+    /// has said (`reach`).
+    reach: Option<Reach>,
+    /// The panel's ends, magnified icons and all, as last laid out: what
+    /// is beside it.
+    span: [f32; 2],
     /// Where it was last, for icons easing back after it left.
     last_x: f32,
     /// When the Shelf's tree was last read, while its icons stay at rest
@@ -456,6 +468,9 @@ impl ShelfView {
             order: Vec::new(),
             showing: Vec::new(),
             pointer: None,
+            beside: false,
+            reach: None,
+            span: [0.0; 2],
             last_x: 0.0,
             held: None,
             asking: false,
@@ -550,7 +565,13 @@ impl ShelfView {
     /// Where the icons are laid out for the pointer: where it is, or at
     /// rest while app_server's keyboard hints may show (`read`).
     fn laid_pointer(&self) -> Option<f32> {
-        if self.held.is_some() { None } else { self.pointer }
+        if self.held.is_some() || self.beside { None } else { self.pointer }
+    }
+
+    /// Whether `x` along the edge is along the panel, as last laid out,
+    /// and not on the strip beside it.
+    fn over_panel(&self, x: f32) -> bool {
+        x >= self.span[0] && x < self.span[1]
     }
 
     /// Whether `tile`'s icon is drawn tilted, if it is another program's
@@ -802,9 +823,9 @@ impl ShelfView {
             layout::tip_spot(&shape, x, self.mag.to, self.slide_by(self.slide.to))?
         } else {
             let now = olo_kit::moment_now();
-            // (Held, they ease back to rest from where they were
-            // magnified, as drawn.)
-            let pointer = if self.held.is_some() { Some(self.last_x) } else { self.pointer.or(Some(x)) };
+            // (Held, or with the pointer beside the panel, they ease back
+            // to rest from where they were magnified, as drawn.)
+            let pointer = if self.held.is_some() || self.beside { Some(self.last_x) } else { self.pointer.or(Some(x)) };
             let laid = layout::lay_out(&shape, pointer, self.mag.value(now), self.slide_by(self.slide.value(now)));
             let i = laid.at(x)?;
             (i, laid.cells[i].icon(laid.baseline))
@@ -869,9 +890,19 @@ impl ShelfView {
         self.show(cx);
         let along = self.along(cx);
         self.pointer = Some(x);
+        // On the strip along the edge past the panel's ends (it brings the
+        // Shelf out from anywhere on its edge), the icons stay at rest
+        // until the pointer comes to the panel.
+        let beside = !self.over_panel(x);
+        if beside != self.beside {
+            self.beside = beside;
+            cx.invalidate();
+        }
         if self.held.is_some() {
             // (Held at rest for the keyboard hints: are they still up?)
             self.ask_hints(cx);
+        } else if beside {
+            self.mag.toward(0.0, self.speed());
         } else {
             self.last_x = x;
             if self.file.magnified().is_some() {
@@ -879,7 +910,18 @@ impl ShelfView {
                 cx.invalidate();
             }
         }
-        self.hover(along, x, false, cx);
+        if beside {
+            self.tip_away(cx);
+        } else {
+            self.hover(along, x, false, cx);
+        }
+    }
+
+    /// Puts away the tip showing, if one does.
+    fn tip_away(&mut self, cx: &mut Cx<Self>) {
+        if let Some((key, at)) = self.hovered.take() {
+            self.tip(cx, &key, String::new(), at, false);
+        }
     }
 
     /// Shows the tip of the icon at `x` along the Shelf, where that icon
@@ -932,11 +974,10 @@ impl ShelfView {
 
     fn left(&mut self, cx: &mut Cx<Self>) {
         self.pointer = None;
+        self.beside = false;
         self.quiet = false;
         self.mag.toward(0.0, self.speed());
-        if let Some((key, at)) = self.hovered.take() {
-            self.tip(cx, &key, String::new(), at, false);
-        }
+        self.tip_away(cx);
         if self.menu.is_none() && self.dropping.is_none() && self.press.is_none() && self.lifted.is_none() {
             self.hide_soon(cx);
         }
@@ -1415,6 +1456,11 @@ impl ShelfView {
     fn open_menu(&mut self, at: Point<Pixels>, cx: &mut Cx<Self>) {
         let tiles = self.tiles();
         let (x, _) = self.back(at);
+        // (Not on the strip beside the panel: the Shelf's own menu opens
+        // on the panel's ends and separators.)
+        if !self.over_panel(x) {
+            return;
+        }
         let (key, menu, anchor) = match self.tile_at(&tiles, self.along(cx), x, false) {
             Some((t, b)) => {
                 tip::pressed(cx, format!("shelf:{}", tiles[t].key));
@@ -1551,7 +1597,7 @@ fn spacer_outline(g: &mut Painter, at: Bounds<Pixels>, going: bool) {
 }
 
 /// A rectangle (left, top, width, height) as bounds.
-fn to_bounds([x, y, w, h]: [f32; 4]) -> Bounds<Pixels> {
+pub fn to_bounds([x, y, w, h]: [f32; 4]) -> Bounds<Pixels> {
     Bounds { origin: point(px(x), px(y)), size: size(px(w), px(h)) }
 }
 
@@ -1907,6 +1953,7 @@ impl View for ShelfView {
             // shown then would come up over the menu, or under the drag.)
             Msg::Relaid => {
                 if let Some(x) = self.pointer
+                    && !self.beside
                     && self.press.is_none()
                     && self.drag.is_none()
                     && self.menu.is_none()
@@ -1923,6 +1970,12 @@ impl View for ShelfView {
                     self.ask_hints(cx);
                 }
                 return;
+            }
+            Msg::Reach(r) => {
+                if self.reach.as_ref() == Some(&r) {
+                    return;
+                }
+                self.reach = Some(r);
             }
             Msg::Hints { letters, asked } => {
                 self.asking = false;
@@ -2015,7 +2068,12 @@ impl View for ShelfView {
         let tiles = self.tiles();
         let on = self.tile_at(&tiles, along, x, false).map(|(t, _)| &tiles[t]);
         let ours = offer.from_us && offer.types.iter().any(|t| t == LIFTED);
-        let now = if ours {
+        let now = if !self.over_panel(x) {
+            // (On the strip beside the panel: the Shelf comes out, and
+            // takes the drop once it is over the panel. Its own icon let
+            // go here is let go off the Shelf.)
+            None
+        } else if ours {
             // (Lifted off this Shelf: always taken back, else let go here
             // it would be taken out.)
             let lifted = self.lifted.as_ref().and_then(|k| tiles.iter().find(|t| t.key == *k));
@@ -2167,19 +2225,33 @@ impl View for ShelfView {
         }
         self.ask_bitmaps(&tiles, rest);
         // Where it takes the pointer: hidden, a point's strip along the
-        // screen's edge by the panel; out, the panel, the strip between it
-        // and the edge and the icons magnified over it. (A drag takes the
-        // pointer with it wherever it goes.)
+        // screen's edge; out, the panel, the strip between it and the edge
+        // and the icons magnified over it, and the edge's strip too while
+        // it hides by itself, so the pointer can come along the edge to
+        // the panel. (A drag takes the pointer with it wherever it goes.)
         let laid_pointer = self.laid_pointer();
         let target = layout::lay_out(&shape, laid_pointer, if laid_pointer.is_some() { self.mag.to } else { 0.0 }, self.slide_by(self.slide.to));
-        let region = if self.slide.to <= 0.0 {
-            let [x, _, w, _] = target.panel;
-            [x, height - 1.0, w, 1.0]
-        } else {
-            target.reach(height)
-        };
-        let [x, y, w, h] = turn.rect(region);
-        let region = vec![[x.floor() as i32, y.floor() as i32, w.ceil() as i32 + 1, h.ceil() as i32 + 1]];
+        let reach = target.reach(height);
+        self.span = [reach[0], reach[0] + reach[2]];
+        let mut region = Vec::new();
+        if self.slide.to > 0.0 {
+            let [x, y, w, h] = turn.rect(reach);
+            region.push([x.floor() as i32, y.floor() as i32, w.ceil() as i32 + 1, h.ceil() as i32 + 1]);
+        }
+        // Hiding, and out while it hides by itself: a point's strip along
+        // the edge, but where another display meets it or Deskbar sits
+        // (`reach`). By the panel if nothing is left of it, or before the
+        // app has said.
+        if self.file.autohide || self.slide.to <= 0.0 {
+            let [left, _, wide, _] = target.panel;
+            let panel = [left, left + wide];
+            let strip = self.reach.as_ref().map(|r| r.strip(along, r.start(along), panel)).filter(|s| !s.is_empty()).unwrap_or_else(|| vec![panel]);
+            for [a, b] in strip {
+                let [x, y, w, h] = turn.rect([a, height - 1.0, b - a, 1.0]);
+                let (x0, y0) = (x.floor(), y.floor());
+                region.push([x0 as i32, y0 as i32, ((x + w).ceil() - x0) as i32, ((y + h).ceil() - y0) as i32]);
+            }
+        }
         if self.region.as_ref() != Some(&region) {
             cx.set_input_region(Some(region.iter().map(|[x, y, w, h]| to_bounds([*x as f32, *y as f32, *w as f32, *h as f32])).collect()));
             self.region = Some(region);

@@ -150,7 +150,13 @@ choices behind it.
   far from the panel.
   Its input region (`WindowCx::set_input_region`) is the panel, the
   magnified icons and the strip between the panel and the screen's
-  edge; while hidden, a one-point strip along the edge by the panel. A
+  edge. While it hides automatically, it also has a one-point strip
+  along the edge, and while hidden it has only that strip. The strip
+  leaves out what `reach` leaves out (Displays, below), and it falls
+  back to the edge by the panel when nothing is left or before the Hub
+  has said. With the pointer on the strip beside the panel (`beside`),
+  the icons stay at rest, no tip shows, and clicks and drops do
+  nothing. A
   fullscreen window covers it, because app_server draws no layer surface
   over one. Changing the edge opens it again (`AppMsg::File`).
 - **Displays.** The app's looper (`main.rs`, `Hub`) opens the Shelf on
@@ -164,6 +170,25 @@ choices behind it.
   where two displays share an edge, the pointer can't be pushed against
   it, it goes on to the other display. Displays that mirror another or
   are switched off take no part (`OutputInfo::in_desktop`).
+  `reach.rs` works out where along its edge each display takes the
+  pointer, and the Hub sends that to the Shelf (`view::Msg::Reach`) and
+  each strip (`catch::Msg::Reach`) whenever the displays or Deskbar's
+  place change. It covers the whole edge less the stretches other
+  displays meet (`shared`, which `outer` also uses) and Deskbar's
+  corner. The Hub reads Deskbar's place from app_server's settings
+  (`GetSettings`, then `SettingsChanged`). Deskbar is in a corner (no
+  exclusive zone), and its height there changes with what it lists, so
+  along the bottom the strip leaves out its column's width
+  (`metrics::DESKBAR_WIDTH`). Along a side, the Shelf's strip leaves out
+  the edge from Deskbar's corner to the panel, and a strip on another
+  display leaves out the half nearer Deskbar. Both surfaces are on the
+  Top layer, and app_server gives the pointer to the one mapped last,
+  usually the Shelf, so the strip has to stay clear of Deskbar itself.
+  With Deskbar as a row across the top, a side Shelf's surface starts
+  under the row (`Reach::start`), since app_server places a surface
+  with no room of its own in what the others' room leaves. The strips on
+  other displays ignore that room (exclusive zone -1) and start at the
+  edge's start.
   The Hub follows app_server's display list (`OutputsChanged`) and also
   the displays its own Wayland connection knows
   (`olo_kit::display_names`, `on_displays_changed`, `AppMsg::Displays`).
@@ -299,8 +324,10 @@ choices behind it.
   makes from the tilted one, faded as the kit's drags are.
 - **Hiding automatically.** The Shelf slides out of sight 0.25 s after
   the pointer leaves it (`hide_after_ms`) and comes back when the
-  pointer reaches the edge by it, at the Animation speed (Fast, 0.12 s,
-  by default). An open menu, a press or a drag keeps it out.
+  pointer reaches its edge anywhere the strip runs (The surface, above),
+  at the Animation speed (Fast, 0.12 s, by default). The pointer on the
+  strip keeps it out, as on the panel. An open menu, a press or a drag
+  keeps it out too.
 - **Keyboard hints.** Control pressed twice letters what can be
   clicked. app_server reads each icon's place from the Shelf's tree
   once, when Control is let go the first time, and draws the letters
