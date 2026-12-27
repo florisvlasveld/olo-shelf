@@ -165,6 +165,11 @@ jobs:
       REL: ${{ needs.plan.outputs.release }}
       NEWEST: ${{ needs.plan.outputs.newest }}
     steps:
+      # (With every commit and tag: the notes list what changed since the
+      # release before.)
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           pattern: shelf-*
@@ -174,16 +179,7 @@ jobs:
         run: |
           set -euo pipefail
           commit=$(gh api "repos/benmyles/olo/commits/$TAG" -q .sha)
-          cat > notes.md <<EOF
-          Shelf for Olo ${TAG#v}, built against Olo [$TAG](https://github.com/benmyles/olo/releases/tag/$TAG) (commit \`${commit:0:9}\`), for x86_64 and aarch64.
-
-          Use the archive for your computer with Olo $TAG. A Shelf built for another Olo release may not work with this one.
-
-          \`\`\`
-          tar --zstd -xf shelf-${REL#v}-\$(uname -m).tar.zst
-          shelf/install.sh
-          \`\`\`
-          EOF
+          tools/notes "$REL" "$commit" | tee notes.md
           latest=false
           [ "$TAG" = "$NEWEST" ] && latest=true
           gh release create "$REL" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Shelf for Olo ${TAG#v}" --notes-file notes.md --latest=$latest dist/*

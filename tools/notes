@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Writes a Shelf release's notes: what changed, then how to install it.
+#
+#   tools/notes RELEASE OLO-COMMIT
+#
+# RELEASE     the Shelf release they are for, such as v2026.12.25-2
+# OLO-COMMIT  the commit of the Olo release it is built against
+#
+# What changed is the titles of the commits here since the release before
+# it, the highest one below RELEASE: for a fix that is the Shelf before it
+# for the same Olo, and for a new Olo the last Shelf for the one before.
+# Only titles that start with "Shelf:" or "Words:" are listed, because the
+# others (Docs, CI…) change nothing in the Shelf a person installs. It
+# needs the repository's tags and its whole history.
+set -euo pipefail
+[ $# -eq 2 ] || { echo "usage: tools/notes RELEASE OLO-COMMIT" >&2; exit 2; }
+REL=$1 COMMIT=$2 TAG=${1%-*}
+[[ $REL =~ ^v[0-9.]+-[1-9][0-9]*$ ]] || { echo "tools/notes: not a Shelf release: $REL" >&2; exit 2; }
+cd "$(dirname "$0")/.."
+before=$({ git tag -l 'v*-*' | grep -xE 'v[0-9.]+-[1-9][0-9]*' || true; echo "$REL"; } | LC_ALL=C sort -uV | awk -v r="$REL" '$0 == r { past = 1 } !past { p = $0 } END { print p }')
+if [ -z "$before" ]; then
+    echo "The first release of the Shelf."
+else
+    changes=$(git log --reverse --format=%s "$before..HEAD" | sed -nE 's/^(Shelf|Words): (.)(.*)$/- \U\2\E\3./p')
+    if [ -n "$changes" ]; then
+        printf 'New since %s:\n\n%s\n' "${before#v}" "$changes"
+    else
+        echo "Nothing in the Shelf itself changed since ${before#v}. This one is built for Olo ${TAG#v}."
+    fi
+fi
+cat <<END
+
+## Install
+
+For Olo ${TAG#v}, on x86_64 and aarch64. A Shelf built for another Olo release may not work with this one. Download the archive for your computer, then:
+
+\`\`\`
+tar --zstd -xf shelf-${REL#v}-\$(uname -m).tar.zst
+shelf/install.sh
+\`\`\`
+
+Built against Olo [$TAG](https://github.com/benmyles/olo/releases/tag/$TAG) (commit \`${COMMIT:0:9}\`).
+END

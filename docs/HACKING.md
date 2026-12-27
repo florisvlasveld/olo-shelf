@@ -74,6 +74,13 @@ releases run only while the repository variable `PUBLISH_RELEASES` is
 `true`. Run the workflow by hand to build for a given tag, or to publish
 a fix to the Shelf for the newest one.
 
+A release's notes start with what changed since the release before it,
+because the Shelf links to them. `tools/notes` writes them from the titles
+of the commits that start with `Shelf:` or `Words:`, so write those titles
+for the people who use the Shelf. To read the notes of the next one:
+
+    tools/notes v2026.12.25-2 "$(git -C work/olo-v2026.12.25 rev-parse HEAD)"
+
 A build that is published is told its release (`SHELF_RELEASE`, such as
 `v2026.12.13-1`), and only a Shelf that knows its release looks for newer
 ones (Updates, below). Every installed Shelf reads the release list, so
