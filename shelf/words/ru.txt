@@ -3,6 +3,9 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
+A new Shelf for Olo {} is available
+Доступна новая Полка для Olo {}
+
 Add Spacer
 Добавить промежуток
 
@@ -11,6 +14,9 @@ Animation
 
 Bottom
 Внизу
+
+Check for Updates Automatically
+Проверять обновления автоматически
 
 Half Width
 В половину ширины
@@ -45,8 +51,23 @@ Remove Spacer
 Shelf
 Полка
 
+Show Release
+Показать выпуск
+
 Spacer
 Промежуток
 
+The Shelf keeps running. To try again, choose Update Shelf in its menu.
+Полка продолжает работать. Чтобы повторить попытку, выберите «Обновить Полку» в её меню.
+
+The Shelf restarts once it’s installed.
+После установки Полка перезапустится.
+
+This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
+Этот Olo установлен не из выпуска. Перед установкой убедитесь, что эта Полка ему подходит.
+
 Tilt Other Apps’ Icons
 Наклонять значки других приложений
+
+Update Shelf
+Обновить Полку

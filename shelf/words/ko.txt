@@ -3,6 +3,9 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
+A new Shelf for Olo {} is available
+Olo {}용 새 선반이 있습니다
+
 Add Spacer
 스페이서 추가
 
@@ -11,6 +14,9 @@ Animation
 
 Bottom
 아래쪽
+
+Check for Updates Automatically
+자동으로 업데이트 검사
 
 Half Width
 절반 너비
@@ -45,8 +51,23 @@ Remove Spacer
 Shelf
 선반
 
+Show Release
+릴리스 보기
+
 Spacer
 스페이서
 
+The Shelf keeps running. To try again, choose Update Shelf in its menu.
+선반은 계속 실행됩니다. 다시 시도하려면 선반 메뉴에서 ‘선반 업데이트’를 선택하세요.
+
+The Shelf restarts once it’s installed.
+설치가 끝나면 선반이 다시 시작됩니다.
+
+This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
+이 Olo는 릴리스에서 설치된 것이 아닙니다. 설치하기 전에 이 선반이 맞는지 확인하세요.
+
 Tilt Other Apps’ Icons
 다른 프로그램의 아이콘 기울이기
+
+Update Shelf
+선반 업데이트

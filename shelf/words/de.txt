@@ -3,6 +3,9 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
+A new Shelf for Olo {} is available
+Ein neues Regal für Olo {} ist verfügbar
+
 Add Spacer
 Abstandhalter hinzufügen
 
@@ -11,6 +14,9 @@ Animation
 
 Bottom
 Unten
+
+Check for Updates Automatically
+Automatisch nach Updates suchen
 
 Half Width
 Halbe Breite
@@ -45,8 +51,23 @@ Abstandhalter entfernen
 Shelf
 Regal
 
+Show Release
+Release anzeigen
+
 Spacer
 Abstandhalter
 
+The Shelf keeps running. To try again, choose Update Shelf in its menu.
+Das Regal läuft weiter. Wählen Sie „Regal aktualisieren“ in seinem Menü, um es erneut zu versuchen.
+
+The Shelf restarts once it’s installed.
+Das Regal startet nach der Installation neu.
+
+This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
+Dieses Olo wurde nicht aus einem Release installiert. Prüfen Sie vor der Installation, ob dieses Regal dazu passt.
+
 Tilt Other Apps’ Icons
 Symbole anderer Programme neigen
+
+Update Shelf
+Regal aktualisieren

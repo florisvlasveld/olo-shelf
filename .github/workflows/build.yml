@@ -132,10 +132,14 @@ jobs:
           key: registry-${{ matrix.arch }}-${{ env.TAG }}
           restore-keys: registry-${{ matrix.arch }}-
       - name: Build and test
+        env:
+          SHELF_RELEASE: ${{ needs.plan.outputs.publish == 'true' && needs.plan.outputs.release || '' }}
         run: |
           set -o pipefail
           mkdir -p .cache/cargo-registry work/target
-          docker run --rm -v "$PWD:/w" -w /w \
+          # (Told which release it is only when it is published as that: a
+          # Shelf that knows looks for newer ones.)
+          docker run --rm -v "$PWD:/w" -w /w -e SHELF_RELEASE="$SHELF_RELEASE" \
             -v "$PWD/.cache/cargo-registry:/home/builder/.cargo/registry" \
             -e CARGO_TARGET_DIR=/w/work/target -e CARGO_TERM_COLOR=always \
             shelf-build tools/build "$TAG" --tree /w/work/olo --release --test 2>&1 | tee build.log

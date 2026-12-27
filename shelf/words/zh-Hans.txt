@@ -3,6 +3,9 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
+A new Shelf for Olo {} is available
+有适用于 Olo {} 的新应用架
+
 Add Spacer
 添加间隔
 
@@ -11,6 +14,9 @@ Animation
 
 Bottom
 底部
+
+Check for Updates Automatically
+自动检查更新
 
 Half Width
 半宽
@@ -45,8 +51,23 @@ Remove Spacer
 Shelf
 应用架
 
+Show Release
+显示发布版本
+
 Spacer
 间隔
 
+The Shelf keeps running. To try again, choose Update Shelf in its menu.
+应用架会继续运行。要重试，请在其菜单中选择“更新应用架”。
+
+The Shelf restarts once it’s installed.
+安装完成后应用架会重新启动。
+
+This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
+此 Olo 不是从发布版本安装的。安装前请确认此应用架适用。
+
 Tilt Other Apps’ Icons
 倾斜其他应用程序的图标
+
+Update Shelf
+更新应用架

@@ -12,19 +12,27 @@ path = "src/main.rs"
 [dependencies]
 # (As Olo's kit has it: for the pictures the Shelf makes, `tilted`.)
 image = { version = "0.25", default-features = false }
+libc = "0.2"
 olo-appimage.workspace = true
 olo-crash.workspace = true
 olo-files.workspace = true
 olo-folder-view.workspace = true
 olo-kit.workspace = true
+# (With olo-release, olo-pqc, tar, ureq and zstd, for `update`: the
+# versions and features are olo-release's own.)
+olo-net = { workspace = true, features = ["ureq"] }
+olo-pqc = { workspace = true, features = ["tls"] }
 olo-protocol.workspace = true
+olo-release.workspace = true
 olo-sync.workspace = true
 olo-xdg.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+tar = "0.4"
 tracing.workspace = true
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "platform-verifier", "json"] }
+zstd = "0.14"
 
 [dev-dependencies]
-libc = "0.2"
 olo-kit = { workspace = true, features = ["lint"] }
 tempfile = "3"

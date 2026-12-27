@@ -190,11 +190,14 @@ pub struct ShelfFile {
     /// Other programs' icons stand at the angle Olo's own stand at
     /// (`tilted`). Off unless the person turns it on.
     pub tilt_icons: bool,
+    /// The Shelf looks for newer releases of itself and tells the person
+    /// (`update`).
+    pub check_updates: bool,
 }
 
 impl Default for ShelfFile {
     fn default() -> Self {
-        ShelfFile { shown: false, kept: Vec::new(), folders: Vec::new(), edge: Edge::Bottom, size: 48, magnification: Magnification::Medium, autohide: false, speed: Speed::Fast, hide_after_ms: 250, tilt_icons: false }
+        ShelfFile { shown: false, kept: Vec::new(), folders: Vec::new(), edge: Edge::Bottom, size: 48, magnification: Magnification::Medium, autohide: false, speed: Speed::Fast, hide_after_ms: 250, tilt_icons: false, check_updates: true }
     }
 }
 
@@ -267,7 +270,7 @@ pub fn save(file: &ShelfFile) -> std::io::Result<()> {
 /// name, which is then renamed over `path`: a reader sees the old file or
 /// the new one whole, and two threads writing at once don't mix their
 /// bytes. Writes to disk: on a worker.
-fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     if let Some(dir) = path.parent() {

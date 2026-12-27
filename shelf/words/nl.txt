@@ -3,6 +3,9 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
+A new Shelf for Olo {} is available
+Er is een nieuwe Plank voor Olo {}
+
 Add Spacer
 Tussenruimte toevoegen
 
@@ -11,6 +14,9 @@ Animatie
 
 Bottom
 Onder
+
+Check for Updates Automatically
+Automatisch controleren op updates
 
 Half Width
 Halve breedte
@@ -45,8 +51,23 @@ Tussenruimte verwijderen
 Shelf
 Plank
 
+Show Release
+Release tonen
+
 Spacer
 Tussenruimte
 
+The Shelf keeps running. To try again, choose Update Shelf in its menu.
+De Plank blijft gewoon werken. Kies Plank bijwerken in het menu van de Plank om het opnieuw te proberen.
+
+The Shelf restarts once it’s installed.
+De Plank start opnieuw zodra de update is geïnstalleerd.
+
+This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
+Deze Olo is niet vanuit een release geïnstalleerd. Controleer of deze Plank erbij past voordat u hem installeert.
+
 Tilt Other Apps’ Icons
 Pictogrammen van andere apps kantelen
+
+Update Shelf
+Plank bijwerken

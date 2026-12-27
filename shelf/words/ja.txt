@@ -3,6 +3,9 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
+A new Shelf for Olo {} is available
+Olo {} 用の新しいシェルフがあります
+
 Add Spacer
 スペーサーを追加
 
@@ -11,6 +14,9 @@ Animation
 
 Bottom
 下
+
+Check for Updates Automatically
+アップデートを自動的に確認
 
 Half Width
 半幅
@@ -45,8 +51,23 @@ Remove Spacer
 Shelf
 シェルフ
 
+Show Release
+リリースを表示
+
 Spacer
 スペーサー
 
+The Shelf keeps running. To try again, choose Update Shelf in its menu.
+シェルフはこのまま使えます。もう一度試すには、シェルフのメニューで「シェルフをアップデート」を選んでください。
+
+The Shelf restarts once it’s installed.
+インストールが終わるとシェルフは再起動します。
+
+This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
+この Olo はリリースからインストールされたものではありません。インストールする前に、このシェルフが合うか確認してください。
+
 Tilt Other Apps’ Icons
 その他のアプリのアイコンを傾ける
+
+Update Shelf
+シェルフをアップデート

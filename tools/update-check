@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# Checks in a test desktop that a Shelf finds a newer release of itself,
+# installs it when asked and runs on as it, with a server on this
+# computer standing in for GitHub.
+#
+#   tools/update-check TREE
+#
+# TREE   a checkout tools/build prepared (work/olo-TAG, or its --tree),
+#        with olo-app-server and olo-bus in its target/debug (HACKING.md,
+#        Testing). The Shelf is built there again, as release TAG-1: a
+#        debug build, the only kind that can be pointed at another server.
+#
+# The newer release, TAG-2, is packed by tools/package from the same
+# program with the 1 in its release's name made a 2. The Shelf is
+# installed in a prefix of its own whose record says Olo TAG is there.
+# Then, each within 20 seconds:
+#
+# 1. The Shelf's menu offers Update Shelf.
+# 2. Update Shelf puts TAG-2 in the prefix, and the same process runs it.
+# 3. As TAG-2, it has nothing to offer.
+#
+# With OLO_NOTIFICATIONS naming a built olo-notifications, that runs in the
+# test desktop too, and a picture of the notification is left at
+# $TSESSION_DIR/update-check.png. The last line says how many steps
+# failed; the exit status is 1 if any did.
+set -euo pipefail
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+TREE=$(cd "${1:?usage: tools/update-check TREE}" && pwd)
+TAG=$(git -C "$TREE" describe --tags --exact-match HEAD)
+ARCH=$(uname -m)
+NAME=shelf-update
+export TSESSION_DIR=${TSESSION_DIR:-$(dirname "$TREE")/ts}
+TS="$TREE/tools/dev/tsession"
+mkdir -p -m 700 "$TSESSION_DIR"
+
+BUILT=$(SHELF_RELEASE="$TAG-1" "$REPO/tools/build" "$TAG" --tree "$TREE" | tail -1)
+WORK=$(mktemp -d "$TSESSION_DIR/update-check.XXXXXX")
+SERVER=""
+cleanup() {
+    "$TS" stop "$NAME" > /dev/null 2>&1 || true
+    [ -z "$SERVER" ] || kill "$SERVER" 2> /dev/null || true
+    rm -rf "$WORK" "$TSESSION_DIR/desks/$NAME"
+}
+trap cleanup EXIT
+
+# The Shelf installed, beside an Olo that says which release it is.
+PREFIX=$WORK/prefix
+mkdir -p "$PREFIX/bin" "$PREFIX/share/olo"
+cp --reflink=auto "$BUILT" "$PREFIX/bin/shelf"
+: > "$PREFIX/bin/olo-session"
+printf '{"recorded":true,"tag":"%s","repo":"benmyles/olo"}\n' "$TAG" > "$PREFIX/share/olo/release.json"
+
+# The newer release, and the server that lists it.
+SITE=$WORK/site
+mkdir -p "$SITE/download/$TAG-2"
+/usr/bin/python3 - "$BUILT" "$WORK/shelf" "$TAG" << 'EOF'
+import sys
+old, new, tag = sys.argv[1:]
+program = open(old, "rb").read()
+was, now = f"{tag}-1".encode(), f"{tag}-2".encode()
+assert was in program, f"{old} doesn't know it is {tag}-1"
+open(new, "wb").write(program.replace(was, now))
+EOF
+"$REPO/tools/package" "$WORK/shelf" "$TREE" "$TAG-2" "$ARCH" "$SITE/download/$TAG-2" > /dev/null
+/usr/bin/python3 - "$SITE" "$TAG-2" > "$WORK/port" << 'EOF' &
+import http.server, json, os, sys
+site, tag = sys.argv[1:]
+listed = json.dumps([{"tag_name": tag, "assets": [{"name": n} for n in os.listdir(f"{site}/download/{tag}")]}]).encode()
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args):
+        super().__init__(*args, directory=site)
+    def do_GET(self):
+        if not self.path.startswith("/releases?"):
+            return super().do_GET()
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(listed)))
+        self.end_headers()
+        self.wfile.write(listed)
+    def log_message(self, *args):
+        pass
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+print(server.server_port, flush=True)
+server.serve_forever()
+EOF
+SERVER=$!
+for _ in $(seq 1 50); do [ -s "$WORK/port" ] && break; sleep 0.1; done
+PORT=$(cat "$WORK/port")
+
+"$TS" stop "$NAME" > /dev/null 2>&1 || true
+rm -rf "$TSESSION_DIR/desks/$NAME"
+"$TS" start "$NAME" 1280x800 --light --scale 1 --owner none > /dev/null
+if [ -n "${OLO_NOTIFICATIONS:-}" ]; then
+    BUS=$("$TS" env "$NAME" | sed -n 's/^export DBUS_SESSION_BUS_ADDRESS=//p' | tr -d "'\"")
+    "$TS" run "$NAME" "$OLO_NOTIFICATIONS" --bus "$BUS" > /dev/null
+    sleep 2
+fi
+# (OLO_SESSION, as in a person's session: the kit restarts an upgraded
+# program only there, and a test desktop without olo-session leaves it out.)
+PID=$("$TS" run "$NAME" OLO_SESSION=1 "SHELF_UPDATES_FROM=http://127.0.0.1:$PORT" "$PREFIX/bin/shelf" | awk '{ print $NF }')
+RUN=$("$TS" env "$NAME" | sed -n 's/^export XDG_RUNTIME_DIR=//p' | tr -d "'\"")
+
+# Asks the Shelf's kit socket $1 and prints its answer.
+ask() {
+    /usr/bin/python3 - "$RUN/olo-menus-$PID.sock" "$1" << 'EOF'
+import socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(5)
+try:
+    s.connect(sys.argv[1])
+    s.sendall(sys.argv[2].encode() + b"\n")
+    print(s.makefile().readline().strip())
+except OSError:
+    pass
+EOF
+}
+offers() { ask '{"menus":true}' | grep -q '"update-shelf"'; }
+new_one_offers_nothing() { local m; runs_the_new_one || return 1; m=$(ask '{"menus":true}'); grep -q '"check-updates"' <<< "$m" && ! grep -q '"update-shelf"' <<< "$m"; }
+runs_the_new_one() { [ "/proc/$PID/exe" -ef "$PREFIX/bin/shelf" ] && grep -aqF "$TAG-2" "/proc/$PID/exe"; }
+
+FAILED=0
+# Waits up to 20 s for a command to succeed.
+expect() {
+    local step=$1
+    shift
+    for _ in $(seq 1 100); do
+        if "$@"; then
+            echo "ok      $step"
+            return
+        fi
+        sleep 0.2
+    done
+    echo "FAILED  $step"
+    FAILED=$((FAILED + 1))
+}
+
+expect "the menu offers Update Shelf" offers
+if [ -n "${OLO_NOTIFICATIONS:-}" ]; then
+    sleep 1
+    "$TS" shot "$NAME" "$TSESSION_DIR/update-check.png" > /dev/null
+fi
+ask '{"invoke":"update-shelf"}' > /dev/null
+expect "the same process runs $TAG-2" runs_the_new_one
+# (Time for its first look, a second after it starts.)
+sleep 3
+expect "as $TAG-2, it has nothing to offer" new_one_offers_nothing
+echo "$FAILED of 3 steps failed"
+[ "$FAILED" = 0 ]

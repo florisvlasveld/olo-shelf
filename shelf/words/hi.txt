@@ -3,6 +3,9 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
+A new Shelf for Olo {} is available
+Olo {} के लिए नया शेल्फ़ उपलब्ध है
+
 Add Spacer
 स्पेसर जोड़ें
 
@@ -11,6 +14,9 @@ Animation
 
 Bottom
 नीचे
+
+Check for Updates Automatically
+अपडेट अपने आप जाँचें
 
 Half Width
 आधी चौड़ाई
@@ -45,8 +51,23 @@ Remove Spacer
 Shelf
 शेल्फ़
 
+Show Release
+रिलीज़ दिखाएँ
+
 Spacer
 स्पेसर
 
+The Shelf keeps running. To try again, choose Update Shelf in its menu.
+शेल्फ़ चलता रहेगा। फिर से कोशिश करने के लिए उसके मेनू में “शेल्फ़ अपडेट करें” चुनें।
+
+The Shelf restarts once it’s installed.
+इंस्टॉल होने के बाद शेल्फ़ फिर से शुरू होता है।
+
+This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
+यह Olo किसी रिलीज़ से इंस्टॉल नहीं किया गया था। इंस्टॉल करने से पहले देख लें कि यह शेल्फ़ इसके लिए सही है।
+
 Tilt Other Apps’ Icons
 दूसरे ऐप के आइकन तिरछे करें
+
+Update Shelf
+शेल्फ़ अपडेट करें

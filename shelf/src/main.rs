@@ -26,10 +26,11 @@ mod reach;
 #[path = "../../../tools/dev/test_dir.rs"]
 mod test_dir;
 mod tilted;
+mod update;
 mod view;
 mod words;
 
-use std::time::Duration;
+use std::{sync::mpsc, time::Duration};
 
 use olo_kit::WindowHandle;
 use olo_protocol::{Client, DisplayWorkspace, Event, OutputInfo, Reply, Request, WindowInfo};
@@ -64,6 +65,10 @@ pub enum AppMsg {
     Catch(String),
     /// Where Deskbar is, as app_server's settings have it.
     Deskbar(Deskbar),
+    /// Whether there is a newer Shelf to install (`update`).
+    Offer(bool),
+    /// Update Shelf, chosen in the Shelf's menu.
+    Update,
 }
 
 /// The app's looper: what app_server says, kept to hand the Shelf's
@@ -83,6 +88,10 @@ struct Hub {
     showing: Vec<DisplayWorkspace>,
     /// Where Deskbar is, once app_server has said.
     deskbar: Option<Deskbar>,
+    /// The thread that looks for newer Shelf releases, where this one can
+    /// be updated, and whether it has one to install.
+    updates: Option<mpsc::Sender<update::Ask>>,
+    offer: bool,
 }
 
 impl Hub {
@@ -123,6 +132,9 @@ impl Hub {
                     return;
                 }
                 let moved = f.edge != self.file.edge;
+                if f.check_updates != self.file.check_updates {
+                    self.ask_updates(update::Ask::On(f.check_updates));
+                }
                 self.file = *f;
                 if moved {
                     self.close_all();
@@ -139,12 +151,23 @@ impl Hub {
                     self.tell_reaches();
                 }
             }
+            AppMsg::Offer(offer) => {
+                self.offer = offer;
+                self.tell(view::Msg::Offer(offer));
+            }
+            AppMsg::Update => self.ask_updates(update::Ask::Install),
         }
     }
 
     fn tell(&self, msg: view::Msg) {
         if let Some((_, shelf)) = &self.shelf {
             shelf.messenger().send(msg);
+        }
+    }
+
+    fn ask_updates(&self, ask: update::Ask) {
+        if let Some(updates) = &self.updates {
+            let _ = updates.send(ask);
         }
     }
 
@@ -189,6 +212,7 @@ impl Hub {
                 shelf.messenger().send(view::Msg::Windows(w.clone()));
             }
             shelf.messenger().send(view::Msg::Workspaces(self.showing.clone()));
+            shelf.messenger().send(view::Msg::Offer(self.offer));
             self.shelf = Some((on.clone(), shelf));
         }
         let shelf_at = self.shelf.as_ref().map(|(at, _)| at.clone());
@@ -359,7 +383,8 @@ fn main() {
         olo_kit::instance::listen(APP_ID, proxy.clone());
         olo_kit::on_displays_changed(|| olo_kit::proxy().send(AppMsg::Displays));
         watch_server(proxy);
-        let mut hub = Hub { file, shelf: None, catchers: Vec::new(), chosen: None, outputs: Vec::new(), windows: None, showing: Vec::new(), deskbar: None };
+        let updates = update::start(file.check_updates);
+        let mut hub = Hub { file, shelf: None, catchers: Vec::new(), chosen: None, outputs: Vec::new(), windows: None, showing: Vec::new(), deskbar: None, updates, offer: false };
         olo_kit::message_handler(app, move |message, _| {
             if let Ok(m) = message.downcast::<AppMsg>() {
                 hub.message(*m);

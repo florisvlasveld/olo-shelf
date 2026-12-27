@@ -38,9 +38,32 @@ Olo you run (Preferences ▸ About Olo shows its version).
    programs), or run `shelf` in Terminal. From then on it starts when
    you log in.
 
-When you upgrade Olo, install the Shelf built for the new release. The
-Shelf's releases follow Olo's within about six hours. A Shelf built for
-an older Olo may misbehave with a newer one.
+When you upgrade Olo, you need the Shelf built for the new release: a
+Shelf built for an older Olo may misbehave with a newer one. The Shelf's
+releases follow Olo's within about six hours, and the Shelf tells you when
+there is one for your Olo (Updates, below).
+
+## Updates
+
+The Shelf looks for newer releases of itself 2 minutes after it starts
+and every 6 hours after that. When there is one for the Olo you run, a
+notification says so, once for each release. Update downloads it from
+GitHub, checks it against its published SHA-256, installs it where the
+Shelf is and restarts the Shelf. Skip passes over that release for good.
+If you do neither, Update Shelf in the Shelf's own menu installs it
+later. Nothing is installed until you choose it.
+
+- To turn this off, clear Check for Updates Automatically in the Shelf's
+  own menu. While it is on, the Shelf asks GitHub for this repository's
+  list of releases, and sends nothing about you or your computer beyond
+  what any download does.
+- With an Olo built from source, the Shelf can't tell which release it
+  suits. It offers fixes for the release the Shelf was built for, and
+  only tells you about a Shelf for a newer Olo.
+- A Shelf you built yourself doesn't look for updates. Neither does one
+  in a folder you can't write to.
+- Releases before this feature have to be updated by hand once, as in
+  Install.
 
 ## Use
 
@@ -52,7 +75,8 @@ an older Olo may misbehave with a newer one.
 - Right-click an icon for its windows, Keep on Shelf and Quit.
 - Right-click the separator or an end of the panel for the Shelf's own
   menu: Magnification, Icon Size, Tilt Other Apps’ Icons, Position on
-  Screen, Add Spacer, Hide Automatically, Animation and Quit Shelf.
+  Screen, Add Spacer, Hide Automatically, Animation, Check for Updates
+  Automatically and Quit Shelf.
 - Tilt Other Apps’ Icons stands other programs' icons (web apps,
   Flatpaks, AppImages) at the angle Olo's own icons stand at: each
   becomes a thick tile leaning back, with its edge showing and an
@@ -105,7 +129,7 @@ put in place:
 rm ~/.local/bin/shelf \
    ~/.local/share/applications/io.github.florisvlasveld.Shelf.desktop \
    ~/.local/share/icons/hicolor/scalable/apps/io.github.florisvlasveld.Shelf.svg
-rm -r ~/.config/shelf
+rm -r ~/.config/shelf ~/.local/state/shelf
 ```
 
 ## Building

@@ -207,8 +207,9 @@ Each icon:
 ## Olo's rules it keeps
 
 - **Nothing at rest.** The Shelf wakes only for window events, the
-  pointer and drags. It runs no timers while idle, and animations run
-  only while something moves.
+  pointer and drags, and once every 6 hours to look for a newer release
+  of itself. It runs no other timers while idle, and animations run only
+  while something moves.
 - **Pixel-perfect** in light, dark and night at 1×, 1.5× and 2× (and
   1.25× and 1.75×, since icon drawing depends on the scale): colours
   from the palette, spacing from `metrics`, text through `style`.
@@ -230,7 +231,8 @@ Each icon:
 - The crate `shelf` in `shelf/`, using `olo-kit`, `olo-protocol`,
   `olo-xdg`, `olo-files`, `olo-folder-view`, `olo-appimage` and
   `olo-sync`, and `image` (for the tilted icons' pictures, as Olo's kit
-  makes its own).
+  makes its own). For its updates, also `olo-release`, `olo-net`,
+  `olo-pqc`, `ureq`, `tar` and `zstd`, as Olo's own updates use them.
   `tools/build` copies it into a checkout of an Olo release as
   `apps/shelf`, where Olo's workspace picks it up through its `apps/*`
   glob.
@@ -265,8 +267,9 @@ Each icon:
    and hides soon after it leaves.
 9. **Displays:** one Shelf, on the display the pointer pushes against.
 10. **Settings:** in the Shelf's own menu (Magnification, Icon Size,
-    Tilt Other Apps’ Icons, Position on Screen, Hide Automatically and
-    Animation), kept in `shelf.json`; the Shelf follows the file.
+    Tilt Other Apps’ Icons, Position on Screen, Hide Automatically,
+    Animation and Check for Updates Automatically), kept in `shelf.json`;
+    the Shelf follows the file.
 11. **Folders:** a click shows a menu of the folder's newest files, then
     Open in Tracker.
 12. **Spacers:** among the kept apps, an icon's width or half of it, as
@@ -279,6 +282,13 @@ Each icon:
     it: one already drawn in 3D, or with a shadow of its own, comes out
     doubly so. Only the Shelf tilts them: a separate program can't change
     how Deskbar or Tracker draw icons.
+
+14. **Updates:** the Shelf looks for newer releases of itself, since
+    each Olo upgrade needs a Shelf built for it and Olo's Software Update
+    knows nothing of the Shelf. On by default, as Olo's own look is. It
+    tells the person once for each release and installs nothing they
+    didn't choose. It offers only a Shelf for the Olo they run, and waits
+    when there is none yet.
 
 ## Known problems
 

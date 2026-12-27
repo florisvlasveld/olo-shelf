@@ -25,7 +25,10 @@
 #      rebuilds only what changed).
 #   3. Runs `cargo build -p shelf`, then `cargo test -p shelf` with
 #      --test and `cargo clippy -p shelf --all-targets` with --clippy.
-#      SHELF_OLO_TAG and SHELF_OLO_COMMIT name the release it is built for.
+#
+# SHELF_RELEASE, when set, is the Shelf release this build is published
+# as, such as v2026.12.13-1. Only a Shelf that knows its release looks for
+# newer ones (shelf/src/update.rs), so leave it unset for any other build.
 #
 # Its last line names the program it built.
 set -euo pipefail
@@ -47,6 +50,10 @@ done
 [[ $TAG =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ ]] || { echo "usage: tools/build TAG [--tree DIR] [--release] [--test] [--clippy] (TAG: an Olo release tag, such as v2026.12.13)" >&2; exit 2; }
 TREE=${TREE:-$REPO/work/olo-$TAG}
 say() { echo "build: $*" >&2; }
+if [ -n "${SHELF_RELEASE:-}" ] && [[ ! $SHELF_RELEASE =~ ^${TAG//./\\.}-[1-9][0-9]*$ ]]; then
+    say "SHELF_RELEASE is $SHELF_RELEASE, which isn't a Shelf release for Olo $TAG (such as $TAG-1)"
+    exit 2
+fi
 
 if [ ! -d "$TREE/.git" ]; then
     mkdir -p "$(dirname "$TREE")"
@@ -82,9 +89,6 @@ fi
 rm -rf "$TREE/apps/shelf"
 cp -a "$REPO/shelf" "$TREE/apps/shelf"
 
-export SHELF_OLO_TAG=$TAG
-SHELF_OLO_COMMIT=$(git -C "$TREE" rev-parse HEAD)
-export SHELF_OLO_COMMIT
 cd "$TREE"
 say "cargo build -p shelf ${PROFILE[*]:-} in $TREE"
 cargo build -p shelf "${PROFILE[@]}"

@@ -3,6 +3,9 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
+A new Shelf for Olo {} is available
+Há uma nova Estante para o Olo {}
+
 Add Spacer
 Adicionar espaçador
 
@@ -11,6 +14,9 @@ Animação
 
 Bottom
 Embaixo
+
+Check for Updates Automatically
+Verificar atualizações automaticamente
 
 Half Width
 Meia largura
@@ -45,8 +51,23 @@ Remover espaçador
 Shelf
 Estante
 
+Show Release
+Mostrar a versão
+
 Spacer
 Espaçador
 
+The Shelf keeps running. To try again, choose Update Shelf in its menu.
+A Estante continua funcionando. Para tentar de novo, escolha Atualizar a Estante no menu dela.
+
+The Shelf restarts once it’s installed.
+A Estante reinicia depois da instalação.
+
+This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
+Este Olo não foi instalado a partir de uma versão publicada. Verifique se esta Estante é adequada antes de instalá-la.
+
 Tilt Other Apps’ Icons
 Inclinar os ícones de outros aplicativos
+
+Update Shelf
+Atualizar a Estante

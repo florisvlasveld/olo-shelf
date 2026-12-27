@@ -37,7 +37,7 @@ use crate::{
     layout::{self, Cell, Shape, Turn},
     reach::Reach,
     tilted::{self, Tilted},
-    words,
+    update, words,
 };
 
 /// What an icon's menu (and an agent) can do to it, by command.
@@ -114,6 +114,8 @@ pub enum Msg {
     HintsDue,
     /// Where along its edge its display takes the pointer (`reach`).
     Reach(Reach),
+    /// Whether there is a newer Shelf to install (`update`).
+    Offer(bool),
 }
 
 /// A file in a kept folder's menu.
@@ -361,6 +363,8 @@ pub struct ShelfView {
     /// Where along its edge its display takes the pointer, once the app
     /// has said (`reach`).
     reach: Option<Reach>,
+    /// There is a newer Shelf to install: its menu has Update Shelf.
+    offer: bool,
     /// The panel's ends, magnified icons and all, as last laid out: what
     /// is beside it.
     span: [f32; 2],
@@ -470,6 +474,7 @@ impl ShelfView {
             pointer: None,
             beside: false,
             reach: None,
+            offer: false,
             span: [0.0; 2],
             last_x: 0.0,
             held: None,
@@ -1331,7 +1336,7 @@ impl ShelfView {
         for e in Edge::ALL {
             edges = edges.item(e.words(), e.command()).checked(f.edge == e);
         }
-        Menu::new(words::of("Shelf"))
+        let mut m = Menu::new(words::of("Shelf"))
             .submenu(amounts)
             .submenu(sizes)
             .item(words::of("Tilt Other Apps’ Icons"), "tilt-icons")
@@ -1344,8 +1349,15 @@ impl ShelfView {
             .item(words::of("Hide Automatically"), "autohide")
             .checked(f.autohide)
             .submenu(speeds)
-            .separator()
-            .item(words::of("Quit Shelf"), "quit-shelf")
+            .separator();
+        if update::possible() {
+            m = m.item(words::of("Check for Updates Automatically"), "check-updates").checked(f.check_updates);
+            if self.offer {
+                m = m.item(words::of("Update Shelf"), "update-shelf");
+            }
+            m = m.separator();
+        }
+        m.item(words::of("Quit Shelf"), "quit-shelf")
     }
 
     /// Runs a command of the Shelf's own menu; false if it isn't one.
@@ -1362,6 +1374,13 @@ impl ShelfView {
             // (At the kept apps' end: moved from there by a drag.)
             "add-spacer" => self.file.kept.push(Item::Spacer),
             "tilt-icons" => self.file.tilt_icons = !self.file.tilt_icons,
+            // (Nothing for the file: the updates' thread installs it and
+            // the Shelf restarts.)
+            "update-shelf" => {
+                olo_kit::proxy().send(crate::AppMsg::Update);
+                return true;
+            }
+            "check-updates" => self.file.check_updates = !self.file.check_updates,
             // (Off until it is started again: the app quits once the file
             // is written.)
             "quit-shelf" => self.file.shown = false,
@@ -1971,6 +1990,7 @@ impl View for ShelfView {
                 }
                 return;
             }
+            Msg::Offer(offer) => self.offer = offer,
             Msg::Reach(r) => {
                 if self.reach.as_ref() == Some(&r) {
                     return;
