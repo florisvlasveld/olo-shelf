@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-Olo {} के लिए नया शेल्फ़ उपलब्ध है
-
 Add Spacer
 स्पेसर जोड़ें
 
 Animation
 एनिमेशन
 
+Asking GitHub…
+GitHub से पूछा जा रहा है…
+
 Bottom
 नीचे
 
 Check for Updates Automatically
 अपडेट अपने आप जाँचें
+
+Check for Updates…
+अपडेट जाँचें…
+
+Getting Shelf {}… {}%
+शेल्फ़ {} डाउनलोड हो रहा है… {}%
+
+GitHub couldn’t be reached
+GitHub से संपर्क नहीं हो सका
 
 Half Width
 आधी चौड़ाई
@@ -26,6 +35,18 @@ Hide Automatically
 
 Icon Size
 आइकन का आकार
+
+Install Shelf {}
+शेल्फ़ {} इंस्टॉल करें
+
+Installing Shelf {}…
+शेल्फ़ {} इंस्टॉल हो रहा है…
+
+it couldn’t write to {}
+{} में लिखा नहीं जा सका
+
+It is for Olo {}. Your Olo was built from source.
+यह Olo {} के लिए है। आपका Olo सोर्स कोड से बनाया गया है।
 
 Keep on Shelf
 शेल्फ़ पर रखें
@@ -42,6 +63,9 @@ Position on Screen
 Quit Shelf
 शेल्फ़ बंद करें
 
+Quit Shelf and start it again.
+शेल्फ़ बंद करके फिर से शुरू करें।
+
 Remove from Shelf
 शेल्फ़ से हटाएँ
 
@@ -51,23 +75,44 @@ Remove Spacer
 Shelf
 शेल्फ़
 
-Show Release
-रिलीज़ दिखाएँ
+Shelf couldn’t look for a new version: {}.
+शेल्फ़ नया संस्करण नहीं खोज सका: {}।
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+शेल्फ़ {} इंस्टॉल नहीं हो सका: {}। कुछ भी बदला नहीं गया।
+
+Shelf {} is available.
+शेल्फ़ {} उपलब्ध है।
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+शेल्फ़ {} Olo {} के लिए है। आपका Olo सोर्स कोड से बनाया गया है।
+
+Shelf {} is installed.
+शेल्फ़ {} इंस्टॉल हो गया है।
 
 Spacer
 स्पेसर
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-शेल्फ़ चलता रहेगा। फिर से कोशिश करने के लिए उसके मेनू में “शेल्फ़ अपडेट करें” चुनें।
+the archive doesn’t hold what it should
+आर्काइव में वह नहीं है जो होना चाहिए
 
-The Shelf restarts once it’s installed.
-इंस्टॉल होने के बाद शेल्फ़ फिर से शुरू होता है।
+the disk is full
+डिस्क भरी हुई है
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-यह Olo किसी रिलीज़ से इंस्टॉल नहीं किया गया था। इंस्टॉल करने से पहले देख लें कि यह शेल्फ़ इसके लिए सही है।
+the download was damaged
+डाउनलोड ख़राब था
+
+the new version didn’t start on this computer
+नया संस्करण इस कंप्यूटर पर शुरू नहीं हुआ
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+Olo {} के लिए अभी कोई शेल्फ़ नहीं है। आपका शेल्फ़ Olo {} के लिए बना है।
 
 Tilt Other Apps’ Icons
 दूसरे ऐप के आइकन तिरछे करें
 
-Update Shelf
-शेल्फ़ अपडेट करें
+What’s New
+नया क्या है
+
+You have the newest Shelf for your Olo ({}).
+आपके पास अपने Olo के लिए सबसे नया शेल्फ़ है ({})।

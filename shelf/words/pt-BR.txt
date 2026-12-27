@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-Há uma nova Estante para o Olo {}
-
 Add Spacer
 Adicionar espaçador
 
 Animation
 Animação
 
+Asking GitHub…
+Consultando o GitHub…
+
 Bottom
 Embaixo
 
 Check for Updates Automatically
 Verificar atualizações automaticamente
+
+Check for Updates…
+Verificar atualizações…
+
+Getting Shelf {}… {}%
+Baixando Estante {}… {}%
+
+GitHub couldn’t be reached
+não foi possível acessar o GitHub
 
 Half Width
 Meia largura
@@ -26,6 +35,18 @@ Ocultar automaticamente
 
 Icon Size
 Tamanho dos ícones
+
+Install Shelf {}
+Instalar Estante {}
+
+Installing Shelf {}…
+Instalando Estante {}…
+
+it couldn’t write to {}
+não foi possível gravar em {}
+
+It is for Olo {}. Your Olo was built from source.
+É para o Olo {}. O seu Olo foi compilado a partir do código-fonte.
 
 Keep on Shelf
 Manter na Estante
@@ -42,6 +63,9 @@ Posição na tela
 Quit Shelf
 Sair da Estante
 
+Quit Shelf and start it again.
+Saia da Estante e abra-a de novo.
+
 Remove from Shelf
 Remover da Estante
 
@@ -51,23 +75,44 @@ Remover espaçador
 Shelf
 Estante
 
-Show Release
-Mostrar a versão
+Shelf couldn’t look for a new version: {}.
+A Estante não conseguiu procurar uma versão nova: {}.
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+Não foi possível instalar Estante {}: {}. Nada foi alterado.
+
+Shelf {} is available.
+Estante {} está disponível.
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+Estante {} é para o Olo {}. O seu Olo foi compilado a partir do código-fonte.
+
+Shelf {} is installed.
+Estante {} está instalada.
 
 Spacer
 Espaçador
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-A Estante continua funcionando. Para tentar de novo, escolha Atualizar a Estante no menu dela.
+the archive doesn’t hold what it should
+o arquivo não contém o que deveria
 
-The Shelf restarts once it’s installed.
-A Estante reinicia depois da instalação.
+the disk is full
+o disco está cheio
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-Este Olo não foi instalado a partir de uma versão publicada. Verifique se esta Estante é adequada antes de instalá-la.
+the download was damaged
+o download estava danificado
+
+the new version didn’t start on this computer
+a versão nova não abriu neste computador
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+Ainda não há uma Estante para o Olo {}. A sua foi feita para o Olo {}.
 
 Tilt Other Apps’ Icons
 Inclinar os ícones de outros aplicativos
 
-Update Shelf
-Atualizar a Estante
+What’s New
+Novidades
+
+You have the newest Shelf for your Olo ({}).
+Você tem a Estante mais recente para o seu Olo ({}).

@@ -114,8 +114,8 @@ pub enum Msg {
     HintsDue,
     /// Where along its edge its display takes the pointer (`reach`).
     Reach(Reach),
-    /// Whether there is a newer Shelf to install (`update`).
-    Offer(bool),
+    /// The newer Shelf there is to install (`update`).
+    Offer(Option<olo_app_update::Release>),
 }
 
 /// A file in a kept folder's menu.
@@ -363,8 +363,8 @@ pub struct ShelfView {
     /// Where along its edge its display takes the pointer, once the app
     /// has said (`reach`).
     reach: Option<Reach>,
-    /// There is a newer Shelf to install: its menu has Update Shelf.
-    offer: bool,
+    /// The newer Shelf there is, for its menu's Install Shelf.
+    offer: Option<olo_app_update::Release>,
     /// The panel's ends, magnified icons and all, as last laid out: what
     /// is beside it.
     span: [f32; 2],
@@ -474,7 +474,7 @@ impl ShelfView {
             pointer: None,
             beside: false,
             reach: None,
-            offer: false,
+            offer: None,
             span: [0.0; 2],
             last_x: 0.0,
             held: None,
@@ -1351,9 +1351,9 @@ impl ShelfView {
             .submenu(speeds)
             .separator();
         if update::possible() {
-            m = m.item(words::of("Check for Updates Automatically"), "check-updates").checked(f.check_updates);
-            if self.offer {
-                m = m.item(words::of("Update Shelf"), "update-shelf");
+            m = m.item(words::of("Check for Updates…"), "check-now").item(words::of("Check for Updates Automatically"), "check-updates").checked(f.check_updates);
+            if let Some(new) = self.offer {
+                m = m.item(olo_kit::words::fill(&words::of("Install Shelf {}"), &[&new]), "install-update");
             }
             m = m.separator();
         }
@@ -1374,10 +1374,15 @@ impl ShelfView {
             // (At the kept apps' end: moved from there by a drag.)
             "add-spacer" => self.file.kept.push(Item::Spacer),
             "tilt-icons" => self.file.tilt_icons = !self.file.tilt_icons,
-            // (Nothing for the file: the updates' thread installs it and
-            // the Shelf restarts.)
-            "update-shelf" => {
-                olo_kit::proxy().send(crate::AppMsg::Update);
+            // (Nothing for the file: these are the updates' thread's.)
+            "check-now" => {
+                olo_kit::proxy().send(crate::AppMsg::Updates(update::Ask::Now));
+                return true;
+            }
+            "install-update" => {
+                if let Some(new) = self.offer {
+                    olo_kit::proxy().send(crate::AppMsg::Updates(update::Ask::Install(new)));
+                }
                 return true;
             }
             "check-updates" => self.file.check_updates = !self.file.check_updates,

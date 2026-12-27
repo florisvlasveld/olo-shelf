@@ -15,6 +15,12 @@
 # it: no objects copied), else from GitHub (benmyles/olo, that tag
 # alone). Git LFS's files are left out: the Shelf needs none of them.
 #
+# olo-app-update, the crate that finds and installs newer Shelves, is
+# shared with Datebook, Mailroom, Tickbox and Carbon, and has a repository
+# of its own. The commit the Shelf is built with is APP_UPDATE below. It
+# comes from $OLO_APP_UPDATE_SRC when set (a local clone), else from
+# GitHub (florisvlasveld/olo-app-update).
+#
 # What it does:
 #   1. Checks the tree out at TAG and applies patches/olo-shelf.patch,
 #      and patches/input-region.patch where that release lacks
@@ -22,7 +28,7 @@
 #      the tree is already at TAG with these same patches, so a rebuild
 #      after an edit compiles the Shelf alone.
 #   2. Copies shelf/ in as apps/shelf (with its files' times, so cargo
-#      rebuilds only what changed).
+#      rebuilds only what changed), and olo-app-update beside it.
 #   3. Runs `cargo build -p shelf`, then `cargo test -p shelf` with
 #      --test and `cargo clippy -p shelf --all-targets` with --clippy.
 #
@@ -32,6 +38,8 @@
 #
 # Its last line names the program it built.
 set -euo pipefail
+
+APP_UPDATE=08baceddfb82fa99e394038ab69d0843a60f2d4f
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 TAG="" TREE="" PROFILE=() TEST=0 CLIPPY=0
@@ -88,6 +96,19 @@ fi
 
 rm -rf "$TREE/apps/shelf"
 cp -a "$REPO/shelf" "$TREE/apps/shelf"
+
+# (Kept in work/ between builds. Its files get the commit's time, so cargo
+# builds it again only for another commit.)
+CRATE=$REPO/work/olo-app-update.git
+[ -d "$CRATE" ] || git init -q --bare "$CRATE"
+if ! git -C "$CRATE" cat-file -e "$APP_UPDATE^{commit}" 2> /dev/null; then
+    FROM=${OLO_APP_UPDATE_SRC:-https://github.com/florisvlasveld/olo-app-update}
+    say "fetching olo-app-update ${APP_UPDATE:0:9} from $FROM"
+    git -C "$CRATE" fetch -q "$FROM" "$APP_UPDATE" || { say "olo-app-update ${APP_UPDATE:0:9} isn't in $FROM"; exit 1; }
+fi
+rm -rf "$TREE/apps/olo-app-update"
+mkdir "$TREE/apps/olo-app-update"
+git -C "$CRATE" archive "$APP_UPDATE" Cargo.toml src examples LICENSE | tar -x -C "$TREE/apps/olo-app-update"
 
 cd "$TREE"
 say "cargo build -p shelf ${PROFILE[*]:-} in $TREE"

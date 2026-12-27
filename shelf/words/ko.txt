@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-Olo {}용 새 선반이 있습니다
-
 Add Spacer
 스페이서 추가
 
 Animation
 애니메이션
 
+Asking GitHub…
+GitHub에 확인하는 중…
+
 Bottom
 아래쪽
 
 Check for Updates Automatically
 자동으로 업데이트 검사
+
+Check for Updates…
+업데이트 검사…
+
+Getting Shelf {}… {}%
+선반 {} 받는 중… {}%
+
+GitHub couldn’t be reached
+GitHub에 연결할 수 없습니다
 
 Half Width
 절반 너비
@@ -26,6 +35,18 @@ Hide Automatically
 
 Icon Size
 아이콘 크기
+
+Install Shelf {}
+선반 {} 설치
+
+Installing Shelf {}…
+선반 {} 설치하는 중…
+
+it couldn’t write to {}
+{}에 쓸 수 없습니다
+
+It is for Olo {}. Your Olo was built from source.
+Olo {}용입니다. 사용 중인 Olo는 소스에서 빌드되었습니다.
 
 Keep on Shelf
 선반에 유지
@@ -42,6 +63,9 @@ Position on Screen
 Quit Shelf
 선반 종료
 
+Quit Shelf and start it again.
+선반을 종료하고 다시 시작하세요.
+
 Remove from Shelf
 선반에서 제거
 
@@ -51,23 +75,44 @@ Remove Spacer
 Shelf
 선반
 
-Show Release
-릴리스 보기
+Shelf couldn’t look for a new version: {}.
+선반에서 새 버전을 확인할 수 없습니다: {}.
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+선반 {}을(를) 설치할 수 없습니다: {}. 변경된 것은 없습니다.
+
+Shelf {} is available.
+선반 {}을(를) 사용할 수 있습니다.
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+선반 {}은(는) Olo {}용입니다. 사용 중인 Olo는 소스에서 빌드되었습니다.
+
+Shelf {} is installed.
+선반 {}이(가) 설치되었습니다.
 
 Spacer
 스페이서
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-선반은 계속 실행됩니다. 다시 시도하려면 선반 메뉴에서 ‘선반 업데이트’를 선택하세요.
+the archive doesn’t hold what it should
+아카이브의 내용이 올바르지 않습니다
 
-The Shelf restarts once it’s installed.
-설치가 끝나면 선반이 다시 시작됩니다.
+the disk is full
+디스크가 가득 찼습니다
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-이 Olo는 릴리스에서 설치된 것이 아닙니다. 설치하기 전에 이 선반이 맞는지 확인하세요.
+the download was damaged
+다운로드한 파일이 손상되었습니다
+
+the new version didn’t start on this computer
+새 버전이 이 컴퓨터에서 시작되지 않았습니다
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+Olo {}용 선반이 아직 없습니다. 지금 선반은 Olo {}용입니다.
 
 Tilt Other Apps’ Icons
 다른 프로그램의 아이콘 기울이기
 
-Update Shelf
-선반 업데이트
+What’s New
+새로운 기능
+
+You have the newest Shelf for your Olo ({}).
+사용 중인 Olo에 맞는 최신 선반입니다({}).

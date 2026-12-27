@@ -207,9 +207,9 @@ Each icon:
 ## Olo's rules it keeps
 
 - **Nothing at rest.** The Shelf wakes only for window events, the
-  pointer and drags, and once every 6 hours to look for a newer release
-  of itself. It runs no other timers while idle, and animations run only
-  while something moves.
+  pointer and drags, and once an hour to see whether its daily look for a
+  newer release of itself is due. It runs no other timers while idle, and
+  animations run only while something moves.
 - **Pixel-perfect** in light, dark and night at 1×, 1.5× and 2× (and
   1.25× and 1.75×, since icon drawing depends on the scale): colours
   from the palette, spacing from `metrics`, text through `style`.
@@ -231,8 +231,8 @@ Each icon:
 - The crate `shelf` in `shelf/`, using `olo-kit`, `olo-protocol`,
   `olo-xdg`, `olo-files`, `olo-folder-view`, `olo-appimage` and
   `olo-sync`, and `image` (for the tilted icons' pictures, as Olo's kit
-  makes its own). For its updates, also `olo-release`, `olo-net`,
-  `olo-pqc`, `ureq`, `tar` and `zstd`, as Olo's own updates use them.
+  makes its own). For its updates, `olo-app-update`, which it shares with
+  Floris's other apps for Olo, and `olo-net`.
   `tools/build` copies it into a checkout of an Olo release as
   `apps/shelf`, where Olo's workspace picks it up through its `apps/*`
   glob.
@@ -288,7 +288,10 @@ Each icon:
     knows nothing of the Shelf. On by default, as Olo's own look is. It
     tells the person once for each release and installs nothing they
     didn't choose. It offers only a Shelf for the Olo they run, and waits
-    when there is none yet.
+    when there is none yet. Beside an Olo built from source it can't know
+    which that is, so it tells of a Shelf for a newer Olo and leaves
+    installing it to the person. Datebook, Mailroom, Tickbox and Carbon do
+    the same, in the same words (olo-app-update's SPEC.md).
 
 ## Known problems
 

@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-Ein neues Regal für Olo {} ist verfügbar
-
 Add Spacer
 Abstandhalter hinzufügen
 
 Animation
 Animation
 
+Asking GitHub…
+GitHub wird gefragt…
+
 Bottom
 Unten
 
 Check for Updates Automatically
 Automatisch nach Updates suchen
+
+Check for Updates…
+Nach Updates suchen…
+
+Getting Shelf {}… {}%
+Regal {} wird geladen… {} %
+
+GitHub couldn’t be reached
+GitHub war nicht erreichbar
 
 Half Width
 Halbe Breite
@@ -26,6 +35,18 @@ Automatisch ausblenden
 
 Icon Size
 Symbolgröße
+
+Install Shelf {}
+Regal {} installieren
+
+Installing Shelf {}…
+Regal {} wird installiert…
+
+it couldn’t write to {}
+in {} konnte nicht geschrieben werden
+
+It is for Olo {}. Your Olo was built from source.
+Es ist für Olo {}. Ihr Olo wurde aus dem Quellcode gebaut.
 
 Keep on Shelf
 Im Regal behalten
@@ -42,6 +63,9 @@ Position auf dem Bildschirm
 Quit Shelf
 Regal beenden
 
+Quit Shelf and start it again.
+Beenden Sie das Regal und starten Sie es neu.
+
 Remove from Shelf
 Aus dem Regal entfernen
 
@@ -51,23 +75,44 @@ Abstandhalter entfernen
 Shelf
 Regal
 
-Show Release
-Release anzeigen
+Shelf couldn’t look for a new version: {}.
+Das Regal konnte nicht nach einer neuen Version suchen: {}.
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+Regal {} konnte nicht installiert werden: {}. Es wurde nichts geändert.
+
+Shelf {} is available.
+Regal {} ist verfügbar.
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+Regal {} ist für Olo {}. Ihr Olo wurde aus dem Quellcode gebaut.
+
+Shelf {} is installed.
+Regal {} ist installiert.
 
 Spacer
 Abstandhalter
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-Das Regal läuft weiter. Wählen Sie „Regal aktualisieren“ in seinem Menü, um es erneut zu versuchen.
+the archive doesn’t hold what it should
+das Archiv enthält nicht, was es enthalten sollte
 
-The Shelf restarts once it’s installed.
-Das Regal startet nach der Installation neu.
+the disk is full
+das Speichermedium ist voll
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-Dieses Olo wurde nicht aus einem Release installiert. Prüfen Sie vor der Installation, ob dieses Regal dazu passt.
+the download was damaged
+der Download war beschädigt
+
+the new version didn’t start on this computer
+die neue Version startete auf diesem Computer nicht
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+Für Olo {} gibt es noch kein Regal. Ihres wurde für Olo {} gemacht.
 
 Tilt Other Apps’ Icons
 Symbole anderer Programme neigen
 
-Update Shelf
-Regal aktualisieren
+What’s New
+Neuerungen
+
+You have the newest Shelf for your Olo ({}).
+Sie haben das neueste Regal für Ihr Olo ({}).

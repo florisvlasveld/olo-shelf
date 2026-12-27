@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-Доступна новая Полка для Olo {}
-
 Add Spacer
 Добавить промежуток
 
 Animation
 Анимация
 
+Asking GitHub…
+Запрос к GitHub…
+
 Bottom
 Внизу
 
 Check for Updates Automatically
 Проверять обновления автоматически
+
+Check for Updates…
+Проверить обновления…
+
+Getting Shelf {}… {}%
+Загрузка Полки {}… {} %
+
+GitHub couldn’t be reached
+GitHub недоступен
 
 Half Width
 В половину ширины
@@ -26,6 +35,18 @@ Hide Automatically
 
 Icon Size
 Размер значков
+
+Install Shelf {}
+Установить Полку {}
+
+Installing Shelf {}…
+Установка Полки {}…
+
+it couldn’t write to {}
+не удалось записать в {}
+
+It is for Olo {}. Your Olo was built from source.
+Она для Olo {}. Ваш Olo собран из исходного кода.
 
 Keep on Shelf
 Оставить на Полке
@@ -42,6 +63,9 @@ Position on Screen
 Quit Shelf
 Завершить Полку
 
+Quit Shelf and start it again.
+Завершите Полку и запустите её снова.
+
 Remove from Shelf
 Убрать с Полки
 
@@ -51,23 +75,44 @@ Remove Spacer
 Shelf
 Полка
 
-Show Release
-Показать выпуск
+Shelf couldn’t look for a new version: {}.
+Полке не удалось проверить наличие новой версии: {}.
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+Не удалось установить Полку {}: {}. Ничего не изменено.
+
+Shelf {} is available.
+Доступна Полка {}.
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+Полка {} предназначена для Olo {}. Ваш Olo собран из исходного кода.
+
+Shelf {} is installed.
+Полка {} установлена.
 
 Spacer
 Промежуток
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-Полка продолжает работать. Чтобы повторить попытку, выберите «Обновить Полку» в её меню.
+the archive doesn’t hold what it should
+в архиве не то, что должно быть
 
-The Shelf restarts once it’s installed.
-После установки Полка перезапустится.
+the disk is full
+диск заполнен
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-Этот Olo установлен не из выпуска. Перед установкой убедитесь, что эта Полка ему подходит.
+the download was damaged
+загруженный файл повреждён
+
+the new version didn’t start on this computer
+новая версия не запустилась на этом компьютере
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+Для Olo {} Полки пока нет. Ваша сделана для Olo {}.
 
 Tilt Other Apps’ Icons
 Наклонять значки других приложений
 
-Update Shelf
-Обновить Полку
+What’s New
+Что нового
+
+You have the newest Shelf for your Olo ({}).
+У вас самая новая Полка для вашего Olo ({}).

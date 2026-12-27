@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-Une nouvelle Étagère est disponible pour Olo {}
-
 Add Spacer
 Ajouter un espace
 
 Animation
 Animation
 
+Asking GitHub…
+Interrogation de GitHub…
+
 Bottom
 En bas
 
 Check for Updates Automatically
 Rechercher automatiquement des mises à jour
+
+Check for Updates…
+Rechercher des mises à jour…
+
+Getting Shelf {}… {}%
+Téléchargement d’Étagère {}… {} %
+
+GitHub couldn’t be reached
+GitHub est injoignable
 
 Half Width
 Demi-largeur
@@ -26,6 +35,18 @@ Masquer automatiquement
 
 Icon Size
 Taille des icônes
+
+Install Shelf {}
+Installer Étagère {}
+
+Installing Shelf {}…
+Installation d’Étagère {}…
+
+it couldn’t write to {}
+impossible d’écrire dans {}
+
+It is for Olo {}. Your Olo was built from source.
+Elle est destinée à Olo {}. Votre Olo a été compilé à partir du code source.
 
 Keep on Shelf
 Garder sur l’Étagère
@@ -42,6 +63,9 @@ Position à l’écran
 Quit Shelf
 Quitter l’Étagère
 
+Quit Shelf and start it again.
+Quittez l’Étagère et rouvrez-la.
+
 Remove from Shelf
 Retirer de l’Étagère
 
@@ -51,23 +75,44 @@ Supprimer l’espace
 Shelf
 Étagère
 
-Show Release
-Afficher la version
+Shelf couldn’t look for a new version: {}.
+L’Étagère n’a pas pu rechercher de nouvelle version : {}.
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+Étagère {} n’a pas pu être installée : {}. Rien n’a été modifié.
+
+Shelf {} is available.
+Étagère {} est disponible.
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+Étagère {} est destinée à Olo {}. Votre Olo a été compilé à partir du code source.
+
+Shelf {} is installed.
+Étagère {} est installée.
 
 Spacer
 Espace
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-L’Étagère continue de fonctionner. Pour réessayer, choisissez Mettre à jour l’Étagère dans son menu.
+the archive doesn’t hold what it should
+l’archive ne contient pas ce qu’elle devrait
 
-The Shelf restarts once it’s installed.
-L’Étagère redémarre une fois la mise à jour installée.
+the disk is full
+le disque est plein
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-Cet Olo n’a pas été installé à partir d’une version publiée. Vérifiez que cette Étagère lui convient avant de l’installer.
+the download was damaged
+le téléchargement était endommagé
+
+the new version didn’t start on this computer
+la nouvelle version n’a pas démarré sur cet ordinateur
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+Il n’y a pas encore d’Étagère pour Olo {}. La vôtre a été conçue pour Olo {}.
 
 Tilt Other Apps’ Icons
 Incliner les icônes des autres applications
 
-Update Shelf
-Mettre à jour l’Étagère
+What’s New
+Nouveautés
+
+You have the newest Shelf for your Olo ({}).
+Vous avez la dernière Étagère pour votre Olo ({}).

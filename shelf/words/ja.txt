@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-Olo {} 用の新しいシェルフがあります
-
 Add Spacer
 スペーサーを追加
 
 Animation
 アニメーション
 
+Asking GitHub…
+GitHub に問い合わせ中…
+
 Bottom
 下
 
 Check for Updates Automatically
 アップデートを自動的に確認
+
+Check for Updates…
+アップデートを確認…
+
+Getting Shelf {}… {}%
+シェルフ {} をダウンロード中… {}%
+
+GitHub couldn’t be reached
+GitHub に接続できませんでした
 
 Half Width
 半幅
@@ -26,6 +35,18 @@ Hide Automatically
 
 Icon Size
 アイコンのサイズ
+
+Install Shelf {}
+シェルフ {} をインストール
+
+Installing Shelf {}…
+シェルフ {} をインストール中…
+
+it couldn’t write to {}
+{} に書き込めませんでした
+
+It is for Olo {}. Your Olo was built from source.
+Olo {} 用です。お使いの Olo はソースからビルドされています。
 
 Keep on Shelf
 シェルフに追加
@@ -42,6 +63,9 @@ Position on Screen
 Quit Shelf
 シェルフを終了
 
+Quit Shelf and start it again.
+シェルフを終了して、もう一度起動してください。
+
 Remove from Shelf
 シェルフから削除
 
@@ -51,23 +75,44 @@ Remove Spacer
 Shelf
 シェルフ
 
-Show Release
-リリースを表示
+Shelf couldn’t look for a new version: {}.
+シェルフは新しいバージョンを確認できませんでした: {}。
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+シェルフ {} をインストールできませんでした: {}。何も変更されていません。
+
+Shelf {} is available.
+シェルフ {} を利用できます。
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+シェルフ {} は Olo {} 用です。お使いの Olo はソースからビルドされています。
+
+Shelf {} is installed.
+シェルフ {} をインストールしました。
 
 Spacer
 スペーサー
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-シェルフはこのまま使えます。もう一度試すには、シェルフのメニューで「シェルフをアップデート」を選んでください。
+the archive doesn’t hold what it should
+アーカイブの内容が正しくありません
 
-The Shelf restarts once it’s installed.
-インストールが終わるとシェルフは再起動します。
+the disk is full
+ディスクがいっぱいです
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-この Olo はリリースからインストールされたものではありません。インストールする前に、このシェルフが合うか確認してください。
+the download was damaged
+ダウンロードしたファイルが壊れていました
+
+the new version didn’t start on this computer
+新しいバージョンがこのコンピュータで起動しませんでした
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+Olo {} 用のシェルフはまだありません。お使いのシェルフは Olo {} 用です。
 
 Tilt Other Apps’ Icons
 その他のアプリのアイコンを傾ける
 
-Update Shelf
-シェルフをアップデート
+What’s New
+新機能
+
+You have the newest Shelf for your Olo ({}).
+お使いの Olo 用の最新のシェルフです ({})。

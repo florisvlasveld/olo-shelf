@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-有適用於 Olo {} 的新應用架
-
 Add Spacer
 加入間隔
 
 Animation
 動畫
 
+Asking GitHub…
+正在詢問 GitHub…
+
 Bottom
 底部
 
 Check for Updates Automatically
 自動檢查更新
+
+Check for Updates…
+檢查更新…
+
+Getting Shelf {}… {}%
+正在下載應用架 {}… {}%
+
+GitHub couldn’t be reached
+無法連線到 GitHub
 
 Half Width
 半寬
@@ -26,6 +35,18 @@ Hide Automatically
 
 Icon Size
 圖示大小
+
+Install Shelf {}
+安裝應用架 {}
+
+Installing Shelf {}…
+正在安裝應用架 {}…
+
+it couldn’t write to {}
+無法寫入 {}
+
+It is for Olo {}. Your Olo was built from source.
+它適用於 Olo {}。您的 Olo 是從原始碼建置的。
 
 Keep on Shelf
 保留在應用架中
@@ -42,6 +63,9 @@ Position on Screen
 Quit Shelf
 結束應用架
 
+Quit Shelf and start it again.
+請結束應用架並重新啟動。
+
 Remove from Shelf
 從應用架中移除
 
@@ -51,23 +75,44 @@ Remove Spacer
 Shelf
 應用架
 
-Show Release
-顯示發佈版本
+Shelf couldn’t look for a new version: {}.
+應用架無法尋找新版本：{}。
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+無法安裝應用架 {}：{}。未做任何變更。
+
+Shelf {} is available.
+應用架 {} 可供使用。
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+應用架 {} 適用於 Olo {}。您的 Olo 是從原始碼建置的。
+
+Shelf {} is installed.
+應用架 {} 已安裝。
 
 Spacer
 間隔
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-應用架會繼續執行。若要重試，請在其選單中選擇「更新應用架」。
+the archive doesn’t hold what it should
+封存檔的內容不正確
 
-The Shelf restarts once it’s installed.
-安裝完成後應用架會重新啟動。
+the disk is full
+磁碟已滿
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-此 Olo 不是從發佈版本安裝的。安裝前請確認此應用架適用。
+the download was damaged
+下載的檔案已損毀
+
+the new version didn’t start on this computer
+新版本無法在這部電腦上啟動
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+還沒有適用於 Olo {} 的應用架。您現有的應用架適用於 Olo {}。
 
 Tilt Other Apps’ Icons
 傾斜其他應用程式的圖示
 
-Update Shelf
-更新應用架
+What’s New
+新功能
+
+You have the newest Shelf for your Olo ({}).
+您的應用架已是適用於您的 Olo 的最新版本（{}）。

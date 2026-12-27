@@ -24,7 +24,10 @@ apply.
 
 It clones Olo at TAG (from `$OLO_SRC`, a local checkout, when set,
 otherwise from GitHub), applies the patches, copies `shelf/` into the
-checkout as `apps/shelf` and runs cargo there. A second run with the
+checkout as `apps/shelf` and runs cargo there. The crate
+`olo-app-update` goes in beside it, at the commit `tools/build` names
+(from `$OLO_APP_UPDATE_SRC`, a local clone, when set, otherwise from
+GitHub). A second run with the
 same tag and patches only copies `shelf/` again and builds, so edits in
 `shelf/` are built incrementally; a new tag or a changed patch resets the
 checkout first. The checkout's rust-toolchain.toml picks the compiler.
@@ -140,12 +143,14 @@ magnification or hiding in `view.rs`:
 
     tools/hints-check work/olo-v2026.12.17
 
-`tools/update-check TREE` checks an update from start to finish, with a
-server on this computer standing in for GitHub. It builds the Shelf as
+`tools/update-check TREE` checks updates from start to finish, with the
+crate's stand-in for GitHub on this computer. It builds the Shelf as
 `TAG-1`, installs it in a prefix of its own, and offers it a `TAG-2`. It
-chooses Update Shelf, then checks that the same process runs `TAG-2` and
-has nothing more to offer. Run it after a change to `update.rs`,
-`tools/package` or `tools/install.sh`:
+chooses Install Shelf in the menu, then checks that the same process runs
+`TAG-2` and has nothing more to offer. Then `shelf --update` installs a
+`TAG-3` beside the Shelf that runs, which goes on as it, and refuses a
+damaged `TAG-4`. Run it after a change to `update.rs`, to the crate's
+commit, `tools/package` or `tools/install.sh`:
 
     tools/update-check work/olo-v2026.12.25
 
@@ -283,8 +288,8 @@ choices behind it.
   open the Shelf's own menu: Magnification (Off, Small, Medium, Large),
   Icon Size, Tilt Other Apps’ Icons, Position on Screen (Left, Bottom,
   Right), Add Spacer, Hide Automatically, Animation (Off, Fast, Normal,
-  Slow), Check for Updates Automatically, Update Shelf while there is one
-  to install, and Quit Shelf.
+  Slow), Check for Updates…, Check for Updates Automatically, Install
+  Shelf VERSION while there is one to install, and Quit Shelf.
 - **Drags.** An icon dragged along the Shelf moves among the kept apps
   (or the kept folders), and a running app nobody kept is kept where it
   lands. Dragged well off the panel it is lifted: a drag of the
@@ -373,32 +378,34 @@ choices behind it.
   nothing: its icons stay at rest, and a hiding Shelf stays out, until
   the pointer passes over it or a window changes. With an older Olo the
   icons magnify under the letters, as before.
-- **Updates** (`update.rs`). A thread, asleep between looks, asks GitHub
-  for the Shelf's releases 2 minutes after the Shelf starts, then every
-  6 hours, every hour while Olo has moved on and no Shelf is out for it,
-  and 30 minutes after a look that failed. An Olo upgrade restarts
-  app_server, on which the kit starts the Shelf again, so an upgrade is
-  followed by a look. `offered` decides what to offer from the Shelf's
-  own release (`SHELF_RELEASE`, built in), the releases listed and the
-  Olo installed: the `tag` in `share/olo/release.json` beside the
-  `olo-session` on the PATH, which Olo's installer writes since
-  v2026.12.17. Beside an Olo release, that is the newest Shelf for exactly
-  that release. Beside an Olo that doesn't say (built from source, or a
-  fork's), it is a fix for the Shelf's own Olo release, or else word of a
-  Shelf for a newer Olo, with a link to its page and no way to install it
-  from here. The person is told once for each release
-  (`~/.local/state/shelf/updates.json`), and the Hub is told while there
-  is one to install (`AppMsg::Offer`), for the menu's Update Shelf.
-  Installing downloads the archive with Olo's own `olo_release::fetch_file`
-  into `~/.cache/shelf/update`, checks its SHA-256 and that its
-  `BUILT-FOR` names the right Olo, and runs its `install.sh` for the
-  prefix the Shelf runs from. Then the Shelf sends itself SIGURG, as
-  olo-session does to a program it upgraded, and the kit replaces the
-  process with the new program. The checksum comes from the same release
-  as the archive, so it catches a damaged download, not a release someone
-  else put there. A Shelf built without `SHELF_RELEASE`, or in a folder
-  the person can't write to, starts no thread and has none of this in its
-  menu.
+- **Updates** (`update.rs`). What there is, when to ask, and how a release
+  is fetched, checked, tried and put in place are the work of
+  [olo-app-update](https://github.com/florisvlasveld/olo-app-update), a
+  crate the Shelf shares with Datebook, Mailroom, Tickbox and Carbon. Its
+  SPEC.md says what all five show, in which words, and when: change it
+  there first. `tools/build` pins its commit (`APP_UPDATE`).
+
+  The Shelf's part is a thread that sleeps between looks. The first look
+  is 2 minutes after the Shelf starts, if one is due. The thread wakes
+  every hour at most, because its sleep doesn't count the time a computer
+  is suspended, and asks the crate whether it is time. A look that is due
+  while there is no network happens when one comes. An Olo upgrade
+  restarts app_server, on which the kit starts the Shelf again, so an
+  upgrade is followed by a look.
+
+  The Shelf has no window to say it in, so it sends one notification for
+  each release. A notification's title is cut after two lines, so what
+  must be read goes in its body. The Hub is told of a release to install
+  (`AppMsg::Offer`), for the menu. Check for Updates… is answered in an
+  alert, and after a second without an answer a notification says so.
+  Stop is heard on the notifier's thread, since the updates' thread is
+  busy with what it stops. Nothing is placed after it.
+
+  `main` answers `--version`, `--check-update` and `--update` before it
+  hands its arguments to a Shelf that runs. An older Shelf installs a
+  newer one only after that one said its version. `--update` restarts the
+  Shelf that runs, as the menu's Install does. A Shelf built without
+  `SHELF_RELEASE` starts no thread and has none of this in its menu.
 - **On disk.** `~/.config/shelf/shelf.json` (`file::ShelfFile`:
   `shown`, `kept`, `folders`, `edge`, `size`, `magnification`,
   `autohide`, `speed`, `hide_after_ms`, `tilt_icons`, `check_updates`) is written whole
@@ -441,5 +448,6 @@ choices behind it.
 - **At rest** the Shelf does nothing. app_server's events tell it of
   windows, workspaces and displays, inotify of its file and the Trash,
   and it draws only for them and while something moves. The one timer is
-  the updates' (Updates, above).
+  the updates', which wakes a thread every hour to read a small file
+  (Updates, above).
 

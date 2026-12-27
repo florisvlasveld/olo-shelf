@@ -270,7 +270,7 @@ pub fn save(file: &ShelfFile) -> std::io::Result<()> {
 /// name, which is then renamed over `path`: a reader sees the old file or
 /// the new one whole, and two threads writing at once don't mix their
 /// bytes. Writes to disk: on a worker.
-pub fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+fn replace_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     if let Some(dir) = path.parent() {

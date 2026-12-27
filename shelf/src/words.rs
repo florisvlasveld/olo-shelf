@@ -98,6 +98,8 @@ mod tests {
                 rest = &rest[end..];
             }
         }
+        // (Why an update failed, in the words of the crate that knows.)
+        shown.extend(olo_app_update::WORDS.map(str::to_owned));
         assert!(shown.contains("Keep on Shelf") && shown.contains("Quit"), "the words weren't found in the code: {shown:?}");
         for language in olo_kit::words::LANGUAGES.iter().filter(|l| l.code != "en") {
             let own = own(language.code).unwrap_or_else(|| panic!("the Shelf has no catalog for {}", language.code));

@@ -30,7 +30,7 @@ mod update;
 mod view;
 mod words;
 
-use std::{sync::mpsc, time::Duration};
+use std::{process::ExitCode, sync::mpsc, time::Duration};
 
 use olo_kit::WindowHandle;
 use olo_protocol::{Client, DisplayWorkspace, Event, OutputInfo, Reply, Request, WindowInfo};
@@ -65,10 +65,10 @@ pub enum AppMsg {
     Catch(String),
     /// Where Deskbar is, as app_server's settings have it.
     Deskbar(Deskbar),
-    /// Whether there is a newer Shelf to install (`update`).
-    Offer(bool),
-    /// Update Shelf, chosen in the Shelf's menu.
-    Update,
+    /// The newer Shelf there is to install (`update`).
+    Offer(Option<olo_app_update::Release>),
+    /// Chosen in the Shelf's menu, for the updates' thread.
+    Updates(update::Ask),
 }
 
 /// The app's looper: what app_server says, kept to hand the Shelf's
@@ -88,10 +88,10 @@ struct Hub {
     showing: Vec<DisplayWorkspace>,
     /// Where Deskbar is, once app_server has said.
     deskbar: Option<Deskbar>,
-    /// The thread that looks for newer Shelf releases, where this one can
-    /// be updated, and whether it has one to install.
+    /// The thread that looks for newer Shelf releases, where this one is a
+    /// release itself, and the one it has to install.
     updates: Option<mpsc::Sender<update::Ask>>,
-    offer: bool,
+    offer: Option<olo_app_update::Release>,
 }
 
 impl Hub {
@@ -133,7 +133,7 @@ impl Hub {
                 }
                 let moved = f.edge != self.file.edge;
                 if f.check_updates != self.file.check_updates {
-                    self.ask_updates(update::Ask::On(f.check_updates));
+                    self.ask_updates(update::Ask::Automatic(f.check_updates));
                 }
                 self.file = *f;
                 if moved {
@@ -155,7 +155,7 @@ impl Hub {
                 self.offer = offer;
                 self.tell(view::Msg::Offer(offer));
             }
-            AppMsg::Update => self.ask_updates(update::Ask::Install),
+            AppMsg::Updates(ask) => self.ask_updates(ask),
         }
     }
 
@@ -332,12 +332,17 @@ fn follow(proxy: &olo_kit::Proxy) {
     }
 }
 
-fn main() {
+fn main() -> ExitCode {
     olo_crash::install();
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // (Before a Shelf that runs is handed the arguments: these it answers
+    // itself, also where no Shelf can open.)
+    if let Some(answered) = update::command(&args) {
+        return answered;
+    }
     // One Shelf: started again, the running one is told and nothing more.
     if olo_kit::instance::forward(APP_ID, &args) {
-        return;
+        return ExitCode::SUCCESS;
     }
     // (The file and login item of the Shelf that was built into a fork of
     // Olo, taken over first.)
@@ -376,7 +381,7 @@ fn main() {
         tracing::warn!("couldn't change the Shelf's login item: {e}");
     }
     if !file.shown {
-        return;
+        return ExitCode::SUCCESS;
     }
     olo_kit::run(APP_ID, move |app| {
         let proxy = olo_kit::proxy();
@@ -384,7 +389,7 @@ fn main() {
         olo_kit::on_displays_changed(|| olo_kit::proxy().send(AppMsg::Displays));
         watch_server(proxy);
         let updates = update::start(file.check_updates);
-        let mut hub = Hub { file, shelf: None, catchers: Vec::new(), chosen: None, outputs: Vec::new(), windows: None, showing: Vec::new(), deskbar: None, updates, offer: false };
+        let mut hub = Hub { file, shelf: None, catchers: Vec::new(), chosen: None, outputs: Vec::new(), windows: None, showing: Vec::new(), deskbar: None, updates, offer: None };
         olo_kit::message_handler(app, move |message, _| {
             if let Ok(m) = message.downcast::<AppMsg>() {
                 hub.message(*m);
@@ -394,6 +399,7 @@ fn main() {
         // another coming).
         olo_kit::stay_resident();
     });
+    ExitCode::SUCCESS
 }
 
 #[cfg(test)]

@@ -45,25 +45,39 @@ there is one for your Olo (Updates, below).
 
 ## Updates
 
-The Shelf looks for newer releases of itself 2 minutes after it starts
-and every 6 hours after that. When there is one for the Olo you run, a
-notification says so, once for each release. Update downloads it from
-GitHub, checks it against its published SHA-256, installs it where the
-Shelf is and restarts the Shelf. Skip passes over that release for good.
-If you do neither, Update Shelf in the Shelf's own menu installs it
-later. Nothing is installed until you choose it.
+Once a day, the Shelf looks for a newer release of itself for the Olo you
+run. After an Olo upgrade it looks soon after it starts, and then every
+hour until there is one. A notification tells you of each release once.
 
-- To turn this off, clear Check for Updates Automatically in the Shelf's
-  own menu. While it is on, the Shelf asks GitHub for this repository's
-  list of releases, and sends nothing about you or your computer beyond
-  what any download does.
-- With an Olo built from source, the Shelf can't tell which release it
-  suits. It offers fixes for the release the Shelf was built for, and
-  only tells you about a Shelf for a newer Olo.
-- A Shelf you built yourself doesn't look for updates. Neither does one
-  in a folder you can't write to.
-- Releases before this feature have to be updated by hand once, as in
-  Install.
+- Install downloads the release, checks it, tries it out, puts it in
+  place of the old one and restarts the Shelf. If any of that fails, the
+  old Shelf stays. Nothing is installed until you choose it.
+- What’s New opens the release's page, with what changed.
+- In the Shelf's own menu, Install Shelf VERSION is there for as long as
+  there is one to install, and Check for Updates… looks at once.
+- To turn off the daily look, clear Check for Updates Automatically in the
+  same menu.
+
+With an Olo built from source, the Shelf can't tell which Olo release you
+run. It offers you fixes for the release it was built for, and tells you
+once when there is a Shelf for a newer Olo, which you then install by
+hand.
+
+The Shelf asks GitHub for this repository's list of releases, and names
+only itself: no version, no account and nothing about you. GitHub sees
+your internet address, as with any download. An update is checked against
+the SHA-256 published with it, which catches a damaged download. It is as
+safe as downloading the archive yourself.
+
+In Terminal, `shelf --version` prints the version, `shelf --check-update`
+asks GitHub and prints the answer as JSON, and `shelf --update` also
+installs what there is. That helps when the Shelf no longer opens after
+an Olo upgrade.
+
+A Shelf you built yourself doesn't look for updates. One in a folder you
+can't write to tells you of them but can't install them. Releases up to
+2026.12.25-1 don't look either, so update those by hand once, as in
+Install.
 
 ## Use
 
@@ -75,8 +89,8 @@ later. Nothing is installed until you choose it.
 - Right-click an icon for its windows, Keep on Shelf and Quit.
 - Right-click the separator or an end of the panel for the Shelf's own
   menu: Magnification, Icon Size, Tilt Other Apps’ Icons, Position on
-  Screen, Add Spacer, Hide Automatically, Animation, Check for Updates
-  Automatically and Quit Shelf.
+  Screen, Add Spacer, Hide Automatically, Animation, Check for Updates…,
+  Check for Updates Automatically and Quit Shelf.
 - Tilt Other Apps’ Icons stands other programs' icons (web apps,
   Flatpaks, AppImages) at the angle Olo's own icons stand at: each
   becomes a thick tile leaning back, with its edge showing and an

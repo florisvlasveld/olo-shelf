@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-È disponibile una nuova Mensola per Olo {}
-
 Add Spacer
 Aggiungi spaziatore
 
 Animation
 Animazione
 
+Asking GitHub…
+Richiesta a GitHub…
+
 Bottom
 In basso
 
 Check for Updates Automatically
 Cerca aggiornamenti automaticamente
+
+Check for Updates…
+Cerca aggiornamenti…
+
+Getting Shelf {}… {}%
+Download di Mensola {}… {}%
+
+GitHub couldn’t be reached
+GitHub non è raggiungibile
 
 Half Width
 Metà larghezza
@@ -26,6 +35,18 @@ Nascondi automaticamente
 
 Icon Size
 Dimensione icone
+
+Install Shelf {}
+Installa Mensola {}
+
+Installing Shelf {}…
+Installazione di Mensola {}…
+
+it couldn’t write to {}
+impossibile scrivere in {}
+
+It is for Olo {}. Your Olo was built from source.
+È per Olo {}. Il tuo Olo è stato compilato dal codice sorgente.
 
 Keep on Shelf
 Mantieni sulla Mensola
@@ -42,6 +63,9 @@ Posizione sullo schermo
 Quit Shelf
 Esci dalla Mensola
 
+Quit Shelf and start it again.
+Esci dalla Mensola e riaprila.
+
 Remove from Shelf
 Rimuovi dalla Mensola
 
@@ -51,23 +75,44 @@ Rimuovi spaziatore
 Shelf
 Mensola
 
-Show Release
-Mostra la release
+Shelf couldn’t look for a new version: {}.
+La Mensola non ha potuto cercare una nuova versione: {}.
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+Impossibile installare Mensola {}: {}. Non è stato modificato nulla.
+
+Shelf {} is available.
+Mensola {} è disponibile.
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+Mensola {} è per Olo {}. Il tuo Olo è stato compilato dal codice sorgente.
+
+Shelf {} is installed.
+Mensola {} è installata.
 
 Spacer
 Spaziatore
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-La Mensola continua a funzionare. Per riprovare, scegli Aggiorna la Mensola nel suo menu.
+the archive doesn’t hold what it should
+l’archivio non contiene ciò che dovrebbe
 
-The Shelf restarts once it’s installed.
-La Mensola si riavvia al termine dell’installazione.
+the disk is full
+il disco è pieno
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-Questo Olo non è stato installato da una release. Verifica che questa Mensola sia adatta prima di installarla.
+the download was damaged
+il download era danneggiato
+
+the new version didn’t start on this computer
+la nuova versione non si è avviata su questo computer
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+Non c’è ancora una Mensola per Olo {}. Quella che hai è stata creata per Olo {}.
 
 Tilt Other Apps’ Icons
 Inclina le icone delle altre applicazioni
 
-Update Shelf
-Aggiorna la Mensola
+What’s New
+Novità
+
+You have the newest Shelf for your Olo ({}).
+Hai la Mensola più recente per il tuo Olo ({}).

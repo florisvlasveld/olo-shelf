@@ -3,20 +3,29 @@
 # line. The words the Shelf shares with Olo's own programs (Open, Quit,
 # Empty Trash…) are in Olo's catalogs.
 
-A new Shelf for Olo {} is available
-Er is een nieuwe Plank voor Olo {}
-
 Add Spacer
 Tussenruimte toevoegen
 
 Animation
 Animatie
 
+Asking GitHub…
+GitHub wordt geraadpleegd…
+
 Bottom
 Onder
 
 Check for Updates Automatically
 Automatisch controleren op updates
+
+Check for Updates…
+Controleren op updates…
+
+Getting Shelf {}… {}%
+Plank {} wordt opgehaald… {}%
+
+GitHub couldn’t be reached
+GitHub is niet bereikbaar
 
 Half Width
 Halve breedte
@@ -26,6 +35,18 @@ Automatisch verbergen
 
 Icon Size
 Pictogramgrootte
+
+Install Shelf {}
+Plank {} installeren
+
+Installing Shelf {}…
+Plank {} wordt geïnstalleerd…
+
+it couldn’t write to {}
+er kon niet worden geschreven naar {}
+
+It is for Olo {}. Your Olo was built from source.
+Deze is voor Olo {}. Uw Olo is vanuit de broncode gebouwd.
 
 Keep on Shelf
 Op de Plank houden
@@ -42,6 +63,9 @@ Positie op scherm
 Quit Shelf
 Plank afsluiten
 
+Quit Shelf and start it again.
+Sluit de Plank af en start hem opnieuw.
+
 Remove from Shelf
 Van de Plank verwijderen
 
@@ -51,23 +75,44 @@ Tussenruimte verwijderen
 Shelf
 Plank
 
-Show Release
-Release tonen
+Shelf couldn’t look for a new version: {}.
+De Plank kon niet zoeken naar een nieuwe versie: {}.
+
+Shelf {} couldn’t be installed: {}. Nothing was changed.
+Plank {} kon niet worden geïnstalleerd: {}. Er is niets gewijzigd.
+
+Shelf {} is available.
+Plank {} is beschikbaar.
+
+Shelf {} is for Olo {}. Your Olo was built from source.
+Plank {} is voor Olo {}. Uw Olo is vanuit de broncode gebouwd.
+
+Shelf {} is installed.
+Plank {} is geïnstalleerd.
 
 Spacer
 Tussenruimte
 
-The Shelf keeps running. To try again, choose Update Shelf in its menu.
-De Plank blijft gewoon werken. Kies Plank bijwerken in het menu van de Plank om het opnieuw te proberen.
+the archive doesn’t hold what it should
+het archief bevat niet wat het zou moeten bevatten
 
-The Shelf restarts once it’s installed.
-De Plank start opnieuw zodra de update is geïnstalleerd.
+the disk is full
+de schijf is vol
 
-This Olo wasn’t installed from a release. Check that this Shelf suits it before you install it.
-Deze Olo is niet vanuit een release geïnstalleerd. Controleer of deze Plank erbij past voordat u hem installeert.
+the download was damaged
+de download was beschadigd
+
+the new version didn’t start on this computer
+de nieuwe versie startte niet op deze computer
+
+There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
+Er is nog geen Plank voor Olo {}. De Plank die u hebt, is gemaakt voor Olo {}.
 
 Tilt Other Apps’ Icons
 Pictogrammen van andere apps kantelen
 
-Update Shelf
-Plank bijwerken
+What’s New
+Wat is er nieuw
+
+You have the newest Shelf for your Olo ({}).
+U hebt de nieuwste Plank voor uw Olo ({}).
