@@ -21,6 +21,9 @@ Cerca aggiornamenti automaticamente
 Check for Updates…
 Cerca aggiornamenti…
 
+Does your Olo include release {}?
+Il tuo Olo include la versione {}?
+
 Getting Shelf {}… {}%
 Download di Mensola {}… {}%
 
@@ -44,9 +47,6 @@ Installazione di Mensola {}…
 
 it couldn’t write to {}
 impossibile scrivere in {}
-
-It is for Olo {}. Your Olo was built from source.
-È per Olo {}. Il tuo Olo è stato compilato dal codice sorgente.
 
 Keep on Shelf
 Mantieni sulla Mensola
@@ -84,11 +84,11 @@ Impossibile installare Mensola {}: {}. Non è stato modificato nulla.
 Shelf {} is available.
 Mensola {} è disponibile.
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-Mensola {} è per Olo {}. Il tuo Olo è stato compilato dal codice sorgente.
-
 Shelf {} is installed.
 Mensola {} è installata.
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {} è fatto per quella versione. Shelf non può saperlo, perché il tuo Olo è stato compilato dal codice sorgente. Senza quella versione, Shelf potrebbe non funzionare correttamente.
 
 Spacer
 Spaziatore

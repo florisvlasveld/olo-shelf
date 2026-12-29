@@ -21,6 +21,9 @@ Check for Updates Automatically
 Check for Updates…
 检查更新…
 
+Does your Olo include release {}?
+您的 Olo 包含 {} 版本吗？
+
 Getting Shelf {}… {}%
 正在下载应用架 {}… {}%
 
@@ -44,9 +47,6 @@ Installing Shelf {}…
 
 it couldn’t write to {}
 无法写入 {}
-
-It is for Olo {}. Your Olo was built from source.
-它适用于 Olo {}。您的 Olo 是从源代码构建的。
 
 Keep on Shelf
 在应用架中保留
@@ -84,11 +84,11 @@ Shelf {} couldn’t be installed: {}. Nothing was changed.
 Shelf {} is available.
 应用架 {} 可用。
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-应用架 {} 适用于 Olo {}。您的 Olo 是从源代码构建的。
-
 Shelf {} is installed.
 应用架 {} 已安装。
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {} 适用于该版本。您的 Olo 是从源代码构建的，因此 Shelf 无法判断。如果不包含该版本，Shelf 可能无法正常工作。
 
 Spacer
 间隔

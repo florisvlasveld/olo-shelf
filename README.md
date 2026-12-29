@@ -58,10 +58,11 @@ hour until there is one. A notification tells you of each release once.
 - To turn off the daily look, clear Check for Updates Automatically in the
   same menu.
 
-With an Olo built from source, the Shelf can't tell which Olo release you
-run. It offers you fixes for the release it was built for, and tells you
-once when there is a Shelf for a newer Olo, which you then install by
-hand.
+An Olo built from source works too. The Shelf looks in the folder Olo was
+built in and asks `git` which Olo release is in that source. It only reads
+there. Where nothing tells, such as when that folder is gone, Install
+first asks whether your Olo has the release that the new Shelf was made
+for.
 
 The Shelf asks GitHub for this repository's list of releases, and names
 only itself: no version, no account and nothing about you. GitHub sees

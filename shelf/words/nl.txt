@@ -21,6 +21,9 @@ Automatisch controleren op updates
 Check for Updates…
 Controleren op updates…
 
+Does your Olo include release {}?
+Zit release {} in uw Olo?
+
 Getting Shelf {}… {}%
 Plank {} wordt opgehaald… {}%
 
@@ -44,9 +47,6 @@ Plank {} wordt geïnstalleerd…
 
 it couldn’t write to {}
 er kon niet worden geschreven naar {}
-
-It is for Olo {}. Your Olo was built from source.
-Deze is voor Olo {}. Uw Olo is vanuit de broncode gebouwd.
 
 Keep on Shelf
 Op de Plank houden
@@ -84,11 +84,11 @@ Plank {} kon niet worden geïnstalleerd: {}. Er is niets gewijzigd.
 Shelf {} is available.
 Plank {} is beschikbaar.
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-Plank {} is voor Olo {}. Uw Olo is vanuit de broncode gebouwd.
-
 Shelf {} is installed.
 Plank {} is geïnstalleerd.
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {} is daarvoor gemaakt. Shelf kan het niet zien, omdat uw Olo vanuit de broncode is gebouwd. Zonder die release werkt Shelf misschien niet goed.
 
 Spacer
 Tussenruimte

@@ -21,6 +21,9 @@ Check for Updates Automatically
 Check for Updates…
 업데이트 검사…
 
+Does your Olo include release {}?
+사용 중인 Olo에 릴리스 {}이(가) 포함되어 있습니까?
+
 Getting Shelf {}… {}%
 선반 {} 받는 중… {}%
 
@@ -44,9 +47,6 @@ Installing Shelf {}…
 
 it couldn’t write to {}
 {}에 쓸 수 없습니다
-
-It is for Olo {}. Your Olo was built from source.
-Olo {}용입니다. 사용 중인 Olo는 소스에서 빌드되었습니다.
 
 Keep on Shelf
 선반에 유지
@@ -84,11 +84,11 @@ Shelf {} couldn’t be installed: {}. Nothing was changed.
 Shelf {} is available.
 선반 {}을(를) 사용할 수 있습니다.
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-선반 {}은(는) Olo {}용입니다. 사용 중인 Olo는 소스에서 빌드되었습니다.
-
 Shelf {} is installed.
 선반 {}이(가) 설치되었습니다.
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {}은(는) 그 릴리스용입니다. 사용 중인 Olo는 소스에서 빌드되어 Shelf가 알 수 없습니다. 그 릴리스가 없으면 Shelf가 제대로 작동하지 않을 수 있습니다.
 
 Spacer
 스페이서

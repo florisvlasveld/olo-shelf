@@ -21,6 +21,9 @@ Check for Updates Automatically
 Check for Updates…
 अपडेट जाँचें…
 
+Does your Olo include release {}?
+क्या आपके Olo में रिलीज़ {} शामिल है?
+
 Getting Shelf {}… {}%
 शेल्फ़ {} डाउनलोड हो रहा है… {}%
 
@@ -44,9 +47,6 @@ Installing Shelf {}…
 
 it couldn’t write to {}
 {} में लिखा नहीं जा सका
-
-It is for Olo {}. Your Olo was built from source.
-यह Olo {} के लिए है। आपका Olo सोर्स कोड से बनाया गया है।
 
 Keep on Shelf
 शेल्फ़ पर रखें
@@ -84,11 +84,11 @@ Shelf {} couldn’t be installed: {}. Nothing was changed.
 Shelf {} is available.
 शेल्फ़ {} उपलब्ध है।
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-शेल्फ़ {} Olo {} के लिए है। आपका Olo सोर्स कोड से बनाया गया है।
-
 Shelf {} is installed.
 शेल्फ़ {} इंस्टॉल हो गया है।
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {} उसी के लिए बना है। Shelf यह पता नहीं लगा सकता, क्योंकि आपका Olo सोर्स कोड से बनाया गया है। उस रिलीज़ के बिना Shelf शायद ठीक से काम न करे।
 
 Spacer
 स्पेसर

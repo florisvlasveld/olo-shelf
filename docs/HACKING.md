@@ -149,7 +149,9 @@ crate's stand-in for GitHub on this computer. It builds the Shelf as
 chooses Install Shelf in the menu, then checks that the same process runs
 `TAG-2` and has nothing more to offer. Then `shelf --update` installs a
 `TAG-3` beside the Shelf that runs, which goes on as it, and refuses a
-damaged `TAG-4`. Run it after a change to `update.rs`, to the crate's
+damaged `TAG-4`. Last, a Shelf for a newer Olo comes out while nothing
+tells which Olo is here: Install asks, Return installs nothing, and Install
+in the alert goes on. Run it after a change to `update.rs`, to the crate's
 commit, `tools/package` or `tools/install.sh`:
 
     tools/update-check work/olo-v2026.12.25
@@ -356,14 +358,14 @@ choices behind it.
   at the Animation speed (Fast, 0.12 s, by default). The pointer on the
   strip keeps it out, as on the panel. An open menu, a press or a drag
   keeps it out too.
-- **Keyboard hints.** Control pressed twice letters what can be
-  clicked. app_server reads each icon's place from the Shelf's tree
 - **Reduce motion** (Preferences ▸ Appearance, Olo v2026.12.29 and later;
   `still` in `view.rs`, `olo_reduce_motion` in `build.rs`). While it is
   on, the Shelf is out or hidden at once, whatever its Animation says, and
   its icons take their size at once. A starting app's dot stands still at
   half its strength. The icons under the pointer are still magnified: the
   person chose that, and it follows the pointer.
+- **Keyboard hints.** Control pressed twice letters what can be
+  clicked. app_server reads each icon's place from the Shelf's tree
   once, when Control is let go the first time, and draws the letters
   there until they close, so a letter shown over a magnified icon would
   stay where that icon was. With an Olo whose kit tells a window that
@@ -398,6 +400,13 @@ choices behind it.
   while there is no network happens when one comes. An Olo upgrade
   restarts app_server, on which the kit starts the Shelf again, so an
   upgrade is followed by a look.
+
+  Which Olo is here the crate finds out, also for one built from source.
+  Where nothing tells, it offers the newest Shelf for a newer Olo
+  (`Offer::NewerOlo`, `Answer::Beyond`), and Install opens an alert that
+  asks first (`Teller::wants`). Return, Escape and closing it are Cancel.
+  An alert's buttons are given in English (`words::olos`), because the kit
+  translates them itself and finds Escape's by the word “Cancel”.
 
   The Shelf has no window to say it in, so it sends one notification for
   each release. A notification's title is cut after two lines, so what

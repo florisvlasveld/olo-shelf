@@ -4,8 +4,9 @@
 //! five show and when. This is the Shelf's part:
 //!
 //! - One notification for each release, since the Shelf has no window to
-//!   say it in: with Install, or for a Shelf for a newer Olo than an Olo
-//!   built from source, only What’s New.
+//!   say it in.
+//! - Install asks first where nothing tells whether the Olo here is the one
+//!   that the release was made for (`Teller::sure`).
 //! - Check for Updates… in the Shelf's menu, answered in an alert, and
 //!   Install Shelf VERSION there while there is one to install.
 //! - `--version`, `--check-update` and `--update` (`command`).
@@ -89,7 +90,10 @@ pub enum Ask {
     Automatic(bool),
     /// Check for Updates….
     Now,
+    /// Install, in the menu and in an alert.
     Install(Release),
+    /// Install, by a person who was asked whether their Olo has its release.
+    Sure(Release),
     /// What’s New: its page on GitHub.
     Page(Release),
     Note(NoteEvent),
@@ -114,7 +118,7 @@ pub fn start(automatic: bool) -> Option<mpsc::Sender<Ask>> {
     _ = itself.set(notes.clone());
     let network = to.clone();
     olo_net::on_change(move || _ = network.send(Ask::Network));
-    let teller = Teller { updates, app: olo_kit::proxy(), notes, ask: to.clone(), stopping, automatic, offer: None, note: None, alert: None, installed: None };
+    let teller = Teller { updates, app: olo_kit::proxy(), notes, ask: to.clone(), stopping, automatic, offer: None, unsure: None, sure: None, note: None, alert: None, installed: None };
     std::thread::Builder::new().name("shelf-updates".into()).spawn(move || teller.run(&from)).ok()?;
     Some(to)
 }
@@ -156,8 +160,6 @@ impl Stopping {
 struct Told {
     id: NoteId,
     of: Release,
-    /// It offers to install it.
-    installs: bool,
 }
 
 struct Teller {
@@ -170,6 +172,11 @@ struct Teller {
     automatic: bool,
     /// The one to install, as the Shelf's menu has it.
     offer: Option<Release>,
+    /// The one for a newer Olo than this Shelf's, where nothing tells which
+    /// Olo is here.
+    unsure: Option<Release>,
+    /// The one the person said is for their Olo.
+    sure: Option<Release>,
     note: Option<Told>,
     alert: Option<WindowHandle<Alert>>,
     /// The one that is in this one's place, until the Shelf restarts.
@@ -180,10 +187,12 @@ impl Teller {
     fn run(mut self, from: &mpsc::Receiver<Ask>) {
         let settled = Instant::now() + FIRST;
         // (Found before this start: in the menu at once.)
-        if self.automatic
-            && let Some(Offer::New(r)) = self.updates.offer()
-        {
-            self.offers(Some(r));
+        if self.automatic {
+            match self.updates.offer() {
+                Some(Offer::New(r)) => self.offers(Some(r), false),
+                Some(Offer::NewerOlo(r)) => self.offers(Some(r), true),
+                None => {}
+            }
         }
         let mut next = self.automatic.then_some(settled);
         loop {
@@ -198,7 +207,7 @@ impl Teller {
                     self.automatic = on;
                     if !on {
                         next = None;
-                        self.offers(None);
+                        self.offers(None, false);
                         self.put_away();
                     }
                     on
@@ -209,6 +218,11 @@ impl Teller {
                     false
                 }
                 Ok(Ask::Install(r)) => {
+                    self.wants(r);
+                    false
+                }
+                Ok(Ask::Sure(r)) => {
+                    self.sure = Some(r);
                     self.install(r);
                     false
                 }
@@ -219,7 +233,7 @@ impl Teller {
                 Ok(Ask::Note(NoteEvent::Action { id, key, .. })) => {
                     if let Some(of) = self.note.as_ref().filter(|n| n.id == id).map(|n| n.of) {
                         match key.as_str() {
-                            "install" => self.install(of),
+                            "install" => self.wants(of),
                             "page" => self.page(of),
                             _ => {}
                         }
@@ -242,32 +256,22 @@ impl Teller {
             return;
         }
         match self.updates.wake(self.automatic) {
-            Some(Offer::New(r)) => {
-                self.offers(Some(r));
-                if !self.updates.told(r) {
-                    let installs = self.updates.prefix().is_some();
-                    self.tell(r, installs, available(r, installs));
-                }
-            }
-            Some(Offer::NewerOlo(r)) => {
-                self.offers(None);
-                self.tell(r, false, for_a_newer_olo(r));
-            }
+            Some(Offer::New(r)) => self.found(r, false),
+            Some(Offer::NewerOlo(r)) => self.found(r, true),
             None => {
-                self.offers(None);
-                // (Word of one for a newer Olo stays: it is said once, and
-                // then it isn't offered again.)
-                if self.note.as_ref().is_some_and(|n| n.installs) {
-                    self.put_away();
-                }
+                self.offers(None, false);
+                self.put_away();
             }
         }
     }
 
-    fn tell(&mut self, of: Release, installs: bool, note: Note) {
-        self.put_away();
-        self.note = Some(Told { id: self.notes.show(None, note), of, installs });
-        self.updates.tell(of);
+    fn found(&mut self, r: Release, unsure: bool) {
+        self.offers(Some(r), unsure);
+        if !self.updates.told(r) {
+            self.put_away();
+            self.note = Some(Told { id: self.notes.show(None, available(r, self.updates.prefix().is_some())), of: r });
+            self.updates.tell(r);
+        }
     }
 
     /// The notification that tells of a release goes.
@@ -278,8 +282,9 @@ impl Teller {
     }
 
     /// What the menu's Install Shelf installs: nothing where this Shelf can't
-    /// be replaced.
-    fn offers(&mut self, r: Option<Release>) {
+    /// be replaced. `unsure`: nothing tells whether it is for the Olo here.
+    fn offers(&mut self, r: Option<Release>, unsure: bool) {
+        self.unsure = r.filter(|_| unsure);
         let r = r.filter(|_| self.updates.prefix().is_some());
         if self.offer != r {
             self.offer = r;
@@ -308,10 +313,10 @@ impl Teller {
         });
         let (true, Ok(answer)) = (self.stopping.end(), answer) else { return };
         if let Ok(answer) = answer {
-            let new = if let Answer::New(r) = answer { Some(r) } else { None };
-            self.offers(new);
+            let new = if let Answer::New(r) | Answer::Beyond(r) = answer { Some(r) } else { None };
+            self.offers(new, matches!(answer, Answer::Beyond(_)));
             // (The alert says it: no notification does as well.)
-            if let Answer::New(r) | Answer::Beyond(r) = answer {
+            if let Some(r) = new {
                 self.put_away();
                 self.updates.tell(r);
             }
@@ -328,14 +333,26 @@ impl Teller {
         }
         let labels: Vec<SharedString> = buttons.iter().map(|b| b.label()).collect();
         let labels: Vec<&str> = labels.iter().map(AsRef::as_ref).collect();
+        // (None: closed from its tab, which is no answer.)
         let ask = self.ask.clone();
         self.alert = Some(open_app_alert(&words::of("Shelf"), icon, message, &labels, move |chosen| {
             _ = match chosen.and_then(|b| buttons.get(b)) {
                 Some(Button::Install(r)) => ask.send(Ask::Install(*r)),
+                Some(Button::Sure(r)) => ask.send(Ask::Sure(*r)),
                 Some(Button::Page(r)) => ask.send(Ask::Page(*r)),
                 _ => Ok(()),
             };
         }));
+    }
+
+    /// The person chose Install.
+    fn wants(&mut self, r: Release) {
+        if self.unsure == Some(r) && self.sure != Some(r) && self.installed.is_none() {
+            let (question, buttons) = sure(r);
+            self.say(&question, "warning", buttons);
+        } else {
+            self.install(r);
+        }
     }
 
     /// Installs `r` and restarts as it, a notification saying how far it is.
@@ -363,7 +380,7 @@ impl Teller {
         match done {
             Ok(()) => {
                 self.installed = Some(r);
-                self.offers(None);
+                self.offers(None, false);
                 if olo_app_update::restarts() {
                     self.notes.close(id);
                     self.notes.sync(Duration::from_secs(2));
@@ -376,7 +393,7 @@ impl Teller {
             Err(Fault::Stopped) => self.notes.close(id),
             Err(e) => {
                 self.notes.show(Some(id), failed(r, &e));
-                self.note = Some(Told { id, of: r, installs: true });
+                self.note = Some(Told { id, of: r });
             }
         }
     }
@@ -403,15 +420,21 @@ enum Button {
     Later,
     Page(Release),
     Install(Release),
+    /// Install, in the alert that asks whether it is for the Olo here.
+    Sure(Release),
+    Cancel,
 }
 
 impl Button {
+    /// (Olo's own words in English: the alert says them in the person's
+    /// language, and knows by “Cancel” what Escape is.)
     fn label(self) -> SharedString {
         match self {
-            Button::Ok => words::of("OK"),
-            Button::Later => words::of("Later"),
+            Button::Ok => words::olos("OK").into(),
+            Button::Later => words::olos("Later").into(),
             Button::Page(_) => words::of("What’s New"),
-            Button::Install(_) => words::of("Install"),
+            Button::Install(_) | Button::Sure(_) => words::olos("Install").into(),
+            Button::Cancel => words::olos("Cancel").into(),
         }
     }
 }
@@ -421,12 +444,20 @@ impl Button {
 fn answered(own: Release, answer: &Result<Answer, Fault>, installs: bool) -> Option<(String, Vec<Button>)> {
     use Button::{Install, Later, Page};
     Some(match answer {
-        Ok(Answer::New(r)) => (fill(&words::of("Shelf {} is available."), &[r]), if installs { vec![Later, Page(*r), Install(*r)] } else { vec![Later, Page(*r)] }),
+        Ok(Answer::New(r) | Answer::Beyond(r)) => (fill(&words::of("Shelf {} is available."), &[r]), if installs { vec![Later, Page(*r), Install(*r)] } else { vec![Later, Page(*r)] }),
         Ok(Answer::Newest) => (fill(&words::of("You have the newest Shelf for your Olo ({})."), &[&own]), vec![Button::Ok]),
         Ok(Answer::NotYet(olo)) => (fill(&words::of("There is no Shelf for Olo {} yet. The one you have was made for Olo {}."), &[olo, &own.olo]), vec![Button::Ok]),
-        Ok(Answer::Beyond(r)) => (fill(&words::of("Shelf {} is for Olo {}. Your Olo was built from source."), &[r, &r.olo]), vec![Button::Ok, Page(*r)]),
         Err(e) => (fill(&words::of("Shelf couldn’t look for a new version: {}."), &[&reason(e)?]), vec![Button::Ok]),
     })
+}
+
+/// What Install asks where nothing tells whether the Olo here has the
+/// release that `r` was made for: only the person knows. With another Olo it
+/// may not work, so the default is Cancel, and so is Escape.
+fn sure(r: Release) -> (String, Vec<Button>) {
+    let question = fill(&words::of("Does your Olo include release {}?"), &[&r.olo]);
+    let why = fill(&words::of("Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly."), &[&r]);
+    (format!("{question}\n\n{why}"), vec![Button::Sure(r), Button::Cancel])
 }
 
 /// Why something failed, for a person. The log has the detail.
@@ -446,11 +477,6 @@ fn available(r: Release, installs: bool) -> Note {
     // doesn't fit in some languages and is left to the notification's menu.)
     let note = if installs { note.action("install", words::of("Install")).answers() } else { note };
     note.action("page", words::of("What’s New"))
-}
-
-/// (Which Olo it is for goes in the body: a title is cut after two lines.)
-fn for_a_newer_olo(r: Release) -> Note {
-    available(r, false).body(fill(&words::of("It is for Olo {}. Your Olo was built from source."), &[&r.olo]))
 }
 
 fn under_way(r: Release, step: Step) -> Note {
@@ -483,9 +509,24 @@ mod tests {
         assert_eq!(says(Ok(Answer::New(new)), false).1, [Button::Later, Button::Page(new)]);
         assert_eq!(says(Ok(Answer::Newest), true), ("You have the newest Shelf for your Olo (2026.12.25-5).".into(), vec![Button::Ok]));
         assert_eq!(says(Ok(Answer::NotYet(beyond.olo)), true).0, "There is no Shelf for Olo 2026.12.30 yet. The one you have was made for Olo 2026.12.25.");
-        assert_eq!(says(Ok(Answer::Beyond(beyond)), true), ("Shelf 2026.12.30-1 is for Olo 2026.12.30. Your Olo was built from source.".into(), vec![Button::Ok, Button::Page(beyond)]));
+        assert_eq!(says(Ok(Answer::Beyond(beyond)), true), ("Shelf 2026.12.30-1 is available.".into(), vec![Button::Later, Button::Page(beyond), Button::Install(beyond)]));
         assert_eq!(says(Err(Fault::Network("timed out".into())), true).0, "Shelf couldn’t look for a new version: GitHub couldn’t be reached.");
         assert_eq!(answered(own, &Err(Fault::Stopped), true), None);
+    }
+
+    /// Where nothing tells which Olo is here, Install asks. Return is the
+    /// last button, and Olo finds Escape's by the English “Cancel”.
+    #[test]
+    fn a_question_that_only_the_person_can_answer_is_safe_to_dismiss() {
+        let beyond = release("v2026.12.30-1");
+        let (says, buttons) = sure(beyond);
+        let buttons: [Button; 2] = buttons.try_into().unwrap();
+        assert_eq!(
+            says,
+            "Does your Olo include release 2026.12.30?\n\nShelf 2026.12.30-1 is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly."
+        );
+        assert_eq!(buttons, [Button::Sure(beyond), Button::Cancel]);
+        assert_eq!(buttons.map(|b| b.label().to_string()), ["Install", "Cancel"]);
     }
 
     /// A failure says why without the detail, which is for the log, and can
@@ -499,9 +540,6 @@ mod tests {
         assert_eq!(keys(&note), ["install"]);
         assert_eq!(keys(&available(new, true)), ["install", "page"]);
         assert_eq!(keys(&available(new, false)), ["page"]);
-        let note = for_a_newer_olo(release("v2026.12.30-1"));
-        assert_eq!((note.summary.as_str(), keys(&note)), ("Shelf 2026.12.30-1 is available.", vec!["page".to_owned()]));
-        assert_eq!(note.body, "It is for Olo 2026.12.30. Your Olo was built from source.");
         let note = under_way(new, Step::Getting(40));
         assert_eq!((note.summary.as_str(), keys(&note)), ("Getting Shelf 2026.12.25-6… 40%", vec!["stop".to_owned()]));
         assert_eq!(keys(&under_way(new, Step::Installing)), [""; 0]);

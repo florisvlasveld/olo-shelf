@@ -21,6 +21,9 @@ Check for Updates Automatically
 Check for Updates…
 Проверить обновления…
 
+Does your Olo include release {}?
+Ваш Olo включает выпуск {}?
+
 Getting Shelf {}… {}%
 Загрузка Полки {}… {} %
 
@@ -44,9 +47,6 @@ Installing Shelf {}…
 
 it couldn’t write to {}
 не удалось записать в {}
-
-It is for Olo {}. Your Olo was built from source.
-Она для Olo {}. Ваш Olo собран из исходного кода.
 
 Keep on Shelf
 Оставить на Полке
@@ -84,11 +84,11 @@ Shelf {} couldn’t be installed: {}. Nothing was changed.
 Shelf {} is available.
 Доступна Полка {}.
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-Полка {} предназначена для Olo {}. Ваш Olo собран из исходного кода.
-
 Shelf {} is installed.
 Полка {} установлена.
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {} сделан для него. Shelf не может это определить, потому что ваш Olo собран из исходного кода. Без этого выпуска Shelf может работать неправильно.
 
 Spacer
 Промежуток

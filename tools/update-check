@@ -21,6 +21,12 @@
 # 4. TAG-3 is out: `shelf --update` in a process of its own installs it, and
 #    the Shelf that runs goes on as it.
 # 5. With the checksum of a TAG-4 wrong, TAG-3 stays and runs on.
+# 6. A Shelf for a newer Olo (NEXT-1) is out, and the record no longer says
+#    which Olo is there: the menu offers it.
+# 7. Chosen, an alert asks whether this Olo has that release.
+# 8. Return in it is Cancel: it closes, TAG-3 runs on, and the menu still
+#    offers NEXT-1.
+# 9. Install in it installs NEXT-1, and the same process runs it.
 #
 # With OLO_NOTIFICATIONS naming a built olo-notifications, that runs in the
 # test desktop too, and a picture of the notification is left at
@@ -31,6 +37,8 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 TREE=$(cd "${1:?usage: tools/update-check TREE}" && pwd)
 TAG=$(git -C "$TREE" describe --tags --exact-match HEAD)
 ARCH=$(uname -m)
+# (As long as TAG, whose place it takes in the program.)
+NEXT=v2099${TAG#v????}
 NAME=shelf-update
 export TSESSION_DIR=${TSESSION_DIR:-$(dirname "$TREE")/ts}
 TS="$TREE/tools/dev/tsession"
@@ -47,24 +55,35 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Packs TAG-$1 into $WORK/TAG-$1.
+# Packs release $1 into $WORK/$1.
 pack() {
-    /usr/bin/python3 - "$BUILT" "$WORK/shelf-$1" "$TAG" "$1" << 'EOP'
+    /usr/bin/python3 - "$BUILT" "$WORK/shelf-$1" "$TAG-1" "$1" << 'EOP'
 import os, sys
-old, new, tag, n = sys.argv[1:]
+old, new, was, now = sys.argv[1:]
 program = open(old, "rb").read()
-was, now = f"{tag}-1".encode(), f"{tag}-{n}".encode()
-assert was in program, f"{old} doesn't know it is {tag}-1"
-open(new, "wb").write(program.replace(was, now))
+assert was.encode() in program, f"{old} doesn't know it is {was}"
+open(new, "wb").write(program.replace(was.encode(), now.encode()))
 os.chmod(new, 0o755)
 EOP
-    mkdir -p "$WORK/$TAG-$1"
-    "$REPO/tools/package" "$WORK/shelf-$1" "$TREE" "$TAG-$1" "$ARCH" "$WORK/$TAG-$1" > /dev/null
+    mkdir -p "$WORK/$1"
+    "$REPO/tools/package" "$WORK/shelf-$1" "$TREE" "$1" "$ARCH" "$WORK/$1" > /dev/null
+}
+# Says in the archive of NEXT-1 that it was built for NEXT: tools/package
+# has that from TREE.
+for_next() {
+    local at="$WORK/for-next" archive
+    archive=$(echo "$WORK/$NEXT-1"/*.tar.zst)
+    mkdir "$at"
+    tar --zstd -xf "$archive" -C "$at"
+    sed -i "s/$TAG/$NEXT/" "$at/shelf/BUILT-FOR"
+    tar -C "$at" -cf - shelf | zstd -q -f -o "$archive"
+    (cd "$WORK/$NEXT-1" && sha256sum "${archive##*/}" > "${archive##*/}.sha256")
 }
 PACKING=()
-for n in 1 2 3 4; do pack "$n" & PACKING+=($!); done
+for r in "$TAG-1" "$TAG-2" "$TAG-3" "$TAG-4" "$NEXT-1"; do pack "$r" & PACKING+=($!); done
 for p in "${PACKING[@]}"; do wait "$p"; done
 sed -i 's/^......../00000000/' "$WORK/$TAG-4"/*.sha256
+for_next
 
 # TAG-1 installed, beside an Olo that says which release it is.
 PREFIX=$WORK/prefix
@@ -110,8 +129,8 @@ except OSError:
     pass
 EOF
 }
-offers() { ask '{"menus":true}' | grep -qF "Shelf ${TAG#v}-2"; }
-runs() { [ "/proc/$PID/exe" -ef "$PREFIX/bin/shelf" ] && [ "$("/proc/$PID/exe" --version)" = "shelf ${TAG#v}-$1" ]; }
+offers() { ask '{"menus":true}' | grep -qF "Shelf ${1#v}\""; }
+runs() { [ "/proc/$PID/exe" -ef "$PREFIX/bin/shelf" ] && [ "$("/proc/$PID/exe" --version)" = "shelf ${1#v}" ]; }
 offers_nothing() { local m; m=$(ask '{"menus":true}'); grep -q '"check-now"' <<< "$m" && ! grep -q '"install-update"' <<< "$m"; }
 # Check for Updates Automatically off and on again: it looks at once, if it
 # is time to, rather than 2 minutes after it started.
@@ -119,6 +138,23 @@ look() { ask '{"invoke":"check-updates"}' > /dev/null; sleep 0.5; ask '{"invoke"
 # In the test desktop's home, where its Shelf keeps what it knows.
 update() { "$TS" run "$NAME" "SHELF_UPDATES_FROM=$GITHUB" sh -c "'$PREFIX/bin/shelf' --update > '$WORK/said' 2>&1; echo \$? > '$WORK/ended'" > /dev/null; }
 ended() { [ "$(cat "$WORK/ended" 2> /dev/null)" = "$1" ]; }
+
+# The middle of the button named $1 in the Shelf's alert, if one is open.
+button() {
+    /usr/bin/python3 - "$1" "$PID" "$(ask '{"tree":true}')" "$("$TS" ipc "$NAME" '{"type":"list_windows"}')" << 'EOF'
+import json, sys
+name, pid, trees, windows = sys.argv[1], int(sys.argv[2]), json.loads(sys.argv[3] or "[]"), json.loads(sys.argv[4])["windows"]
+at = next((w["content"] for w in windows if w.get("pid") == pid), None)
+for n in (n for t in trees if not t.get("layer") for n in t["nodes"]):
+    if at and n["role"] == "Button" and n.get("name") == name:
+        print(round(at["x"] + n["x"] + n["width"] / 2), round(at["y"] + n["y"] + n["height"] / 2))
+        sys.exit(0)
+sys.exit(1)
+EOF
+}
+asks() { button Cancel > /dev/null; }
+no_alert() { ! asks; }
+stays() { runs "$TAG-3" && offers "$NEXT-1"; }
 
 FAILED=0
 # Waits up to 20 s for a command to succeed.
@@ -138,21 +174,45 @@ expect() {
 
 for _ in $(seq 1 50); do offers_nothing && break; sleep 0.1; done
 look
-expect "the menu offers Install Shelf ${TAG#v}-2" offers
+expect "the menu offers Install Shelf ${TAG#v}-2" offers "$TAG-2"
 if [ -n "${OLO_NOTIFICATIONS:-}" ]; then
     sleep 1
     "$TS" shot "$NAME" "$TSESSION_DIR/update-check.png" > /dev/null
 fi
 ask '{"invoke":"install-update"}' > /dev/null
-expect "the same process runs $TAG-2" runs 2
+expect "the same process runs $TAG-2" runs "$TAG-2"
 expect "as $TAG-2, it has nothing to offer" offers_nothing
 mv "$WORK/$TAG-3" "$SITE/"
 update
-expect "shelf --update installs $TAG-3, and the same process runs it" runs 3
+expect "shelf --update installs $TAG-3, and the same process runs it" runs "$TAG-3"
 rm -f "$WORK/ended"
 mv "$WORK/$TAG-4" "$SITE/"
 update
 expect "shelf --update refuses a damaged $TAG-4" ended 1
-grep -q "the download was damaged" "$WORK/said" && runs 3 || { echo "FAILED  $TAG-3 runs on"; cat "$WORK/said"; FAILED=$((FAILED + 1)); }
-echo "$FAILED of 5 steps failed"
+grep -q "the download was damaged" "$WORK/said" && runs "$TAG-3" || { echo "FAILED  $TAG-3 runs on"; cat "$WORK/said"; FAILED=$((FAILED + 1)); }
+
+# (The Shelf looks again at once: the Olo of its last look is gone. TAG-4
+# goes, since one for the Olo this Shelf was made for comes first.)
+rm -r "${SITE:?}/$TAG-4"
+printf '{"recorded":true}\n' > "$PREFIX/share/olo/release.json"
+mv "$WORK/$NEXT-1" "$SITE/"
+look
+expect "nothing tells which Olo is there: the menu offers Install Shelf ${NEXT#v}-1" offers "$NEXT-1"
+ask '{"invoke":"install-update"}' > /dev/null
+expect "Install asks whether this Olo has that release" asks
+sleep 0.5
+"$TS" shot "$NAME" "$TSESSION_DIR/update-check-asks.png" > /dev/null
+"$TS" key "$NAME" 28 > /dev/null
+expect "Return closes the alert" no_alert
+sleep 1
+look
+sleep 1
+expect "$TAG-3 runs on, and the menu still offers it after another look" stays
+ask '{"invoke":"install-update"}' > /dev/null
+expect "Install asks again" asks
+sleep 0.5
+# shellcheck disable=SC2046 # its x and its y
+"$TS" click "$NAME" $(button Install || echo 0 0) > /dev/null
+expect "Install in the alert installs $NEXT-1, and the same process runs it" runs "$NEXT-1"
+echo "$FAILED of 11 steps failed"
 [ "$FAILED" = 0 ]

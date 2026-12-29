@@ -21,6 +21,9 @@ Buscar actualizaciones automáticamente
 Check for Updates…
 Buscar actualizaciones…
 
+Does your Olo include release {}?
+¿Tu Olo incluye la versión {}?
+
 Getting Shelf {}… {}%
 Descargando Estante {}… {} %
 
@@ -44,9 +47,6 @@ Instalando Estante {}…
 
 it couldn’t write to {}
 no se pudo escribir en {}
-
-It is for Olo {}. Your Olo was built from source.
-Es para Olo {}. Tu Olo se compiló desde el código fuente.
 
 Keep on Shelf
 Mantener en el Estante
@@ -84,11 +84,11 @@ No se pudo instalar Estante {}: {}. No se ha cambiado nada.
 Shelf {} is available.
 Estante {} está disponible.
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-Estante {} es para Olo {}. Tu Olo se compiló desde el código fuente.
-
 Shelf {} is installed.
 Estante {} está instalado.
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {} está hecho para ella. Shelf no puede saberlo, porque tu Olo se compiló desde el código fuente. Sin esa versión, es posible que Shelf no funcione bien.
 
 Spacer
 Separador

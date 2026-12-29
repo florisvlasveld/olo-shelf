@@ -39,7 +39,7 @@
 # Its last line names the program it built.
 set -euo pipefail
 
-APP_UPDATE=08baceddfb82fa99e394038ab69d0843a60f2d4f
+APP_UPDATE=49ccfb05911cef779d7b915ab4f9feb96a1e9ff7
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 TAG="" TREE="" PROFILE=() TEST=0 CLIPPY=0
@@ -97,8 +97,7 @@ fi
 rm -rf "$TREE/apps/shelf"
 cp -a "$REPO/shelf" "$TREE/apps/shelf"
 
-# (Kept in work/ between builds. Its files get the commit's time, so cargo
-# builds it again only for another commit.)
+# (Kept in work/ between builds.)
 CRATE=$REPO/work/olo-app-update.git
 [ -d "$CRATE" ] || git init -q --bare "$CRATE"
 if ! git -C "$CRATE" cat-file -e "$APP_UPDATE^{commit}" 2> /dev/null; then
@@ -106,9 +105,15 @@ if ! git -C "$CRATE" cat-file -e "$APP_UPDATE^{commit}" 2> /dev/null; then
     say "fetching olo-app-update ${APP_UPDATE:0:9} from $FROM"
     git -C "$CRATE" fetch -q "$FROM" "$APP_UPDATE" || { say "olo-app-update ${APP_UPDATE:0:9} isn't in $FROM"; exit 1; }
 fi
-rm -rf "$TREE/apps/olo-app-update"
-mkdir "$TREE/apps/olo-app-update"
-git -C "$CRATE" archive "$APP_UPDATE" Cargo.toml src examples LICENSE | tar -x -C "$TREE/apps/olo-app-update"
+# (Only for another commit, and with the time of now (-m): with the commit's
+# own, which can be before the last build, cargo would keep the old one.)
+AT=$TREE/apps/olo-app-update
+if [ "$(cat "$AT/.commit" 2> /dev/null)" != "$APP_UPDATE" ]; then
+    rm -rf "$AT"
+    mkdir "$AT"
+    git -C "$CRATE" archive "$APP_UPDATE" Cargo.toml src examples LICENSE | tar -x -m -C "$AT"
+    echo "$APP_UPDATE" > "$AT/.commit"
+fi
 
 cd "$TREE"
 say "cargo build -p shelf ${PROFILE[*]:-} in $TREE"

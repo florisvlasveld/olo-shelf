@@ -21,6 +21,9 @@ Rechercher automatiquement des mises à jour
 Check for Updates…
 Rechercher des mises à jour…
 
+Does your Olo include release {}?
+Votre Olo contient-il la version {} ?
+
 Getting Shelf {}… {}%
 Téléchargement d’Étagère {}… {} %
 
@@ -44,9 +47,6 @@ Installation d’Étagère {}…
 
 it couldn’t write to {}
 impossible d’écrire dans {}
-
-It is for Olo {}. Your Olo was built from source.
-Elle est destinée à Olo {}. Votre Olo a été compilé à partir du code source.
 
 Keep on Shelf
 Garder sur l’Étagère
@@ -84,11 +84,11 @@ Shelf {} couldn’t be installed: {}. Nothing was changed.
 Shelf {} is available.
 Étagère {} est disponible.
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-Étagère {} est destinée à Olo {}. Votre Olo a été compilé à partir du code source.
-
 Shelf {} is installed.
 Étagère {} est installée.
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {} est conçu pour cette version. Shelf ne peut pas le savoir, car votre Olo a été compilé à partir du code source. Sans cette version, Shelf risque de ne pas fonctionner correctement.
 
 Spacer
 Espace

@@ -21,6 +21,9 @@ Check for Updates Automatically
 Check for Updates…
 アップデートを確認…
 
+Does your Olo include release {}?
+お使いの Olo にはリリース {} が含まれていますか？
+
 Getting Shelf {}… {}%
 シェルフ {} をダウンロード中… {}%
 
@@ -44,9 +47,6 @@ Installing Shelf {}…
 
 it couldn’t write to {}
 {} に書き込めませんでした
-
-It is for Olo {}. Your Olo was built from source.
-Olo {} 用です。お使いの Olo はソースからビルドされています。
 
 Keep on Shelf
 シェルフに追加
@@ -84,11 +84,11 @@ Shelf {} couldn’t be installed: {}. Nothing was changed.
 Shelf {} is available.
 シェルフ {} を利用できます。
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-シェルフ {} は Olo {} 用です。お使いの Olo はソースからビルドされています。
-
 Shelf {} is installed.
 シェルフ {} をインストールしました。
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {} はそのリリース用です。お使いの Olo はソースからビルドされているため、Shelf では判別できません。そのリリースがないと、Shelf が正しく動作しないことがあります。
 
 Spacer
 スペーサー

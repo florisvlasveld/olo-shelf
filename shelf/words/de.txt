@@ -21,6 +21,9 @@ Automatisch nach Updates suchen
 Check for Updates…
 Nach Updates suchen…
 
+Does your Olo include release {}?
+Enthält Ihr Olo die Version {}?
+
 Getting Shelf {}… {}%
 Regal {} wird geladen… {} %
 
@@ -44,9 +47,6 @@ Regal {} wird installiert…
 
 it couldn’t write to {}
 in {} konnte nicht geschrieben werden
-
-It is for Olo {}. Your Olo was built from source.
-Es ist für Olo {}. Ihr Olo wurde aus dem Quellcode gebaut.
 
 Keep on Shelf
 Im Regal behalten
@@ -84,11 +84,11 @@ Regal {} konnte nicht installiert werden: {}. Es wurde nichts geändert.
 Shelf {} is available.
 Regal {} ist verfügbar.
 
-Shelf {} is for Olo {}. Your Olo was built from source.
-Regal {} ist für Olo {}. Ihr Olo wurde aus dem Quellcode gebaut.
-
 Shelf {} is installed.
 Regal {} ist installiert.
+
+Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
+Shelf {} ist dafür gemacht. Shelf kann das nicht erkennen, weil Ihr Olo aus dem Quellcode gebaut wurde. Ohne diese Version funktioniert Shelf möglicherweise nicht richtig.
 
 Spacer
 Abstandhalter

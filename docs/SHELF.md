@@ -289,10 +289,10 @@ Each icon:
     knows nothing of the Shelf. On by default, as Olo's own look is. It
     tells the person once for each release and installs nothing they
     didn't choose. It offers only a Shelf for the Olo they run, and waits
-    when there is none yet. Beside an Olo built from source it can't know
-    which that is, so it tells of a Shelf for a newer Olo and leaves
-    installing it to the person. Datebook, Mailroom, Tickbox and Carbon do
-    the same, in the same words (olo-app-update's SPEC.md).
+    when there is none yet. For an Olo built from source, `git` tells which
+    release is in it. Where nothing tells, Install asks the person first.
+    Datebook, Mailroom, Tickbox and Carbon do the same, in the same words
+    (olo-app-update's SPEC.md).
 
 ## Known problems
 

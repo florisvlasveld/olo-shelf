@@ -47,6 +47,14 @@ pub fn of(english: &'static str) -> SharedString {
     olo_kit::words::of(english)
 }
 
+/// A word of Olo's own, in English, for what says it in the person's
+/// language by itself: an alert's buttons. Handed over in that language, it
+/// is looked up once more: the French for Install is “Installer”, which is
+/// Olo's English for its installer.
+pub fn olos(english: &'static str) -> &'static str {
+    english
+}
+
 /// The Shelf's words in the language with this tag, read the first time
 /// a language other than English is wanted.
 fn own(code: &str) -> Option<&'static HashMap<&'static str, &'static str>> {
@@ -87,20 +95,22 @@ mod tests {
     #[test]
     fn every_word_is_in_every_language() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let mut shown = HashSet::new();
+        let (mut shown, mut olos) = (HashSet::new(), HashSet::new());
         for file in std::fs::read_dir(dir.join("src")).unwrap() {
             let code = std::fs::read_to_string(file.unwrap().path()).unwrap();
-            let mut rest = code.as_str();
-            while let Some(at) = rest.find("words::of(\"") {
-                rest = &rest[at + "words::of(\"".len()..];
-                let end = rest.find("\")").expect("a word's literal ends");
-                shown.insert(rest[..end].to_owned());
-                rest = &rest[end..];
+            for (call, words) in [("words::of(\"", &mut shown), ("words::olos(\"", &mut olos)] {
+                let mut rest = code.as_str();
+                while let Some(at) = rest.find(call) {
+                    rest = &rest[at + call.len()..];
+                    let end = rest.find("\")").expect("a word's literal ends");
+                    words.insert(rest[..end].to_owned());
+                    rest = &rest[end..];
+                }
             }
         }
         // (Why an update failed, in the words of the crate that knows.)
         shown.extend(olo_app_update::WORDS.map(str::to_owned));
-        assert!(shown.contains("Keep on Shelf") && shown.contains("Quit"), "the words weren't found in the code: {shown:?}");
+        assert!(shown.contains("Keep on Shelf") && shown.contains("Quit") && olos.contains("Cancel"), "the words weren't found in the code: {shown:?} {olos:?}");
         for language in olo_kit::words::LANGUAGES.iter().filter(|l| l.code != "en") {
             let own = own(language.code).unwrap_or_else(|| panic!("the Shelf has no catalog for {}", language.code));
             // (Olo's catalog as the release it's built against has it, in
@@ -109,6 +119,7 @@ mod tests {
             let mut missing: Vec<&str> = shown.iter().map(String::as_str).filter(|w| !own.contains_key(w) && olo.get(w).is_none_or(|s| s.is_empty())).collect();
             missing.sort();
             assert!(missing.is_empty(), "{}: no translation of {missing:?}", language.code);
+            missing.extend(olos.iter().map(String::as_str).filter(|w| olo.get(w).is_none_or(|s| s.is_empty())));
             let mut unshown: Vec<&str> = own.keys().copied().filter(|w| !shown.contains(*w)).collect();
             unshown.sort();
             assert!(unshown.is_empty(), "{}: words the Shelf no longer shows: {unshown:?}", language.code);
