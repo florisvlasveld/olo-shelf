@@ -25,7 +25,7 @@ Does your Olo include release {}?
 Zit release {} in uw Olo?
 
 Getting Shelf {}… {}%
-Plank {} wordt opgehaald… {}%
+Shelf {} wordt opgehaald… {}%
 
 GitHub couldn’t be reached
 GitHub is niet bereikbaar
@@ -40,16 +40,16 @@ Icon Size
 Pictogramgrootte
 
 Install Shelf {}
-Plank {} installeren
+Shelf {} installeren
 
 Installing Shelf {}…
-Plank {} wordt geïnstalleerd…
+Shelf {} wordt geïnstalleerd…
 
 it couldn’t write to {}
 er kon niet worden geschreven naar {}
 
 Keep on Shelf
-Op de Plank houden
+In Shelf houden
 
 Magnification
 Vergroting
@@ -61,31 +61,28 @@ Position on Screen
 Positie op scherm
 
 Quit Shelf
-Plank afsluiten
+Shelf afsluiten
 
 Quit Shelf and start it again.
-Sluit de Plank af en start hem opnieuw.
+Sluit Shelf af en start het opnieuw.
 
 Remove from Shelf
-Van de Plank verwijderen
+Uit Shelf verwijderen
 
 Remove Spacer
 Tussenruimte verwijderen
 
-Shelf
-Plank
-
 Shelf couldn’t look for a new version: {}.
-De Plank kon niet zoeken naar een nieuwe versie: {}.
+Shelf kon niet zoeken naar een nieuwe versie: {}.
 
 Shelf {} couldn’t be installed: {}. Nothing was changed.
-Plank {} kon niet worden geïnstalleerd: {}. Er is niets gewijzigd.
+Shelf {} kon niet worden geïnstalleerd: {}. Er is niets gewijzigd.
 
 Shelf {} is available.
-Plank {} is beschikbaar.
+Shelf {} is beschikbaar.
 
 Shelf {} is installed.
-Plank {} is geïnstalleerd.
+Shelf {} is geïnstalleerd.
 
 Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
 Shelf {} is daarvoor gemaakt. Shelf kan het niet zien, omdat uw Olo vanuit de broncode is gebouwd. Zonder die release werkt Shelf misschien niet goed.
@@ -106,7 +103,7 @@ the new version didn’t start on this computer
 de nieuwe versie startte niet op deze computer
 
 There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
-Er is nog geen Plank voor Olo {}. De Plank die u hebt, is gemaakt voor Olo {}.
+Er is nog geen Shelf voor Olo {}. De versie die u hebt, is gemaakt voor Olo {}.
 
 Tilt Other Apps’ Icons
 Pictogrammen van andere apps kantelen
@@ -115,4 +112,4 @@ What’s New
 Wat is er nieuw
 
 You have the newest Shelf for your Olo ({}).
-U hebt de nieuwste Plank voor uw Olo ({}).
+U hebt de nieuwste Shelf voor uw Olo ({}).

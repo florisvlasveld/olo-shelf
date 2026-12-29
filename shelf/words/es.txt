@@ -25,7 +25,7 @@ Does your Olo include release {}?
 ¿Tu Olo incluye la versión {}?
 
 Getting Shelf {}… {}%
-Descargando Estante {}… {} %
+Descargando Shelf {}… {} %
 
 GitHub couldn’t be reached
 no se pudo contactar con GitHub
@@ -40,16 +40,16 @@ Icon Size
 Tamaño de los iconos
 
 Install Shelf {}
-Instalar Estante {}
+Instalar Shelf {}
 
 Installing Shelf {}…
-Instalando Estante {}…
+Instalando Shelf {}…
 
 it couldn’t write to {}
 no se pudo escribir en {}
 
 Keep on Shelf
-Mantener en el Estante
+Mantener en Shelf
 
 Magnification
 Ampliación
@@ -61,31 +61,28 @@ Position on Screen
 Posición en la pantalla
 
 Quit Shelf
-Salir del Estante
+Salir de Shelf
 
 Quit Shelf and start it again.
-Sal del Estante y vuelve a abrirlo.
+Sal de Shelf y vuelve a abrirlo.
 
 Remove from Shelf
-Quitar del Estante
+Quitar de Shelf
 
 Remove Spacer
 Eliminar separador
 
-Shelf
-Estante
-
 Shelf couldn’t look for a new version: {}.
-El Estante no pudo buscar una versión nueva: {}.
+Shelf no pudo buscar una versión nueva: {}.
 
 Shelf {} couldn’t be installed: {}. Nothing was changed.
-No se pudo instalar Estante {}: {}. No se ha cambiado nada.
+No se pudo instalar Shelf {}: {}. No se ha cambiado nada.
 
 Shelf {} is available.
-Estante {} está disponible.
+Shelf {} está disponible.
 
 Shelf {} is installed.
-Estante {} está instalado.
+Shelf {} está instalado.
 
 Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
 Shelf {} está hecho para ella. Shelf no puede saberlo, porque tu Olo se compiló desde el código fuente. Sin esa versión, es posible que Shelf no funcione bien.
@@ -106,7 +103,7 @@ the new version didn’t start on this computer
 la versión nueva no arrancó en este equipo
 
 There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
-Todavía no hay un Estante para Olo {}. El que tienes se hizo para Olo {}.
+Todavía no hay un Shelf para Olo {}. El que tienes se hizo para Olo {}.
 
 Tilt Other Apps’ Icons
 Inclinar los iconos de otras aplicaciones
@@ -115,4 +112,4 @@ What’s New
 Novedades
 
 You have the newest Shelf for your Olo ({}).
-Tienes el Estante más reciente para tu Olo ({}).
+Tienes el Shelf más reciente para tu Olo ({}).

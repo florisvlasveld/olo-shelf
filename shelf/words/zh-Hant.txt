@@ -25,7 +25,7 @@ Does your Olo include release {}?
 您的 Olo 包含 {} 版本嗎？
 
 Getting Shelf {}… {}%
-正在下載應用架 {}… {}%
+正在下載 Shelf {}… {}%
 
 GitHub couldn’t be reached
 無法連線到 GitHub
@@ -40,16 +40,16 @@ Icon Size
 圖示大小
 
 Install Shelf {}
-安裝應用架 {}
+安裝 Shelf {}
 
 Installing Shelf {}…
-正在安裝應用架 {}…
+正在安裝 Shelf {}…
 
 it couldn’t write to {}
 無法寫入 {}
 
 Keep on Shelf
-保留在應用架中
+保留在 Shelf 中
 
 Magnification
 放大
@@ -61,31 +61,28 @@ Position on Screen
 在螢幕上的位置
 
 Quit Shelf
-結束應用架
+結束 Shelf
 
 Quit Shelf and start it again.
-請結束應用架並重新啟動。
+請結束 Shelf 並重新啟動。
 
 Remove from Shelf
-從應用架中移除
+從 Shelf 中移除
 
 Remove Spacer
 移除間隔
 
-Shelf
-應用架
-
 Shelf couldn’t look for a new version: {}.
-應用架無法尋找新版本：{}。
+Shelf 無法尋找新版本：{}。
 
 Shelf {} couldn’t be installed: {}. Nothing was changed.
-無法安裝應用架 {}：{}。未做任何變更。
+無法安裝 Shelf {}：{}。未做任何變更。
 
 Shelf {} is available.
-應用架 {} 可供使用。
+Shelf {} 可供使用。
 
 Shelf {} is installed.
-應用架 {} 已安裝。
+Shelf {} 已安裝。
 
 Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
 Shelf {} 適用於該版本。您的 Olo 是從原始碼建置的，因此 Shelf 無法判斷。如果不包含該版本，Shelf 可能無法正常運作。
@@ -106,7 +103,7 @@ the new version didn’t start on this computer
 新版本無法在這部電腦上啟動
 
 There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
-還沒有適用於 Olo {} 的應用架。您現有的應用架適用於 Olo {}。
+還沒有適用於 Olo {} 的 Shelf。您現有的 Shelf 適用於 Olo {}。
 
 Tilt Other Apps’ Icons
 傾斜其他應用程式的圖示
@@ -115,4 +112,4 @@ What’s New
 新功能
 
 You have the newest Shelf for your Olo ({}).
-您的應用架已是適用於您的 Olo 的最新版本（{}）。
+您的 Shelf 已是適用於您的 Olo 的最新版本（{}）。

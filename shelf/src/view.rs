@@ -1346,7 +1346,7 @@ impl ShelfView {
         for e in Edge::ALL {
             edges = edges.item(e.words(), e.command()).checked(f.edge == e);
         }
-        let mut m = Menu::new(words::of("Shelf"))
+        let mut m = Menu::new("Shelf")
             .submenu(amounts)
             .submenu(sizes)
             .item(words::of("Tilt Other Apps’ Icons"), "tilt-icons")

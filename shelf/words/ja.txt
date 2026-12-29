@@ -25,7 +25,7 @@ Does your Olo include release {}?
 お使いの Olo にはリリース {} が含まれていますか？
 
 Getting Shelf {}… {}%
-シェルフ {} をダウンロード中… {}%
+Shelf {} をダウンロード中… {}%
 
 GitHub couldn’t be reached
 GitHub に接続できませんでした
@@ -40,16 +40,16 @@ Icon Size
 アイコンのサイズ
 
 Install Shelf {}
-シェルフ {} をインストール
+Shelf {} をインストール
 
 Installing Shelf {}…
-シェルフ {} をインストール中…
+Shelf {} をインストール中…
 
 it couldn’t write to {}
 {} に書き込めませんでした
 
 Keep on Shelf
-シェルフに追加
+Shelf に追加
 
 Magnification
 拡大
@@ -61,31 +61,28 @@ Position on Screen
 画面上の位置
 
 Quit Shelf
-シェルフを終了
+Shelf を終了
 
 Quit Shelf and start it again.
-シェルフを終了して、もう一度起動してください。
+Shelf を終了して、もう一度起動してください。
 
 Remove from Shelf
-シェルフから削除
+Shelf から削除
 
 Remove Spacer
 スペーサーを削除
 
-Shelf
-シェルフ
-
 Shelf couldn’t look for a new version: {}.
-シェルフは新しいバージョンを確認できませんでした: {}。
+Shelf は新しいバージョンを確認できませんでした: {}。
 
 Shelf {} couldn’t be installed: {}. Nothing was changed.
-シェルフ {} をインストールできませんでした: {}。何も変更されていません。
+Shelf {} をインストールできませんでした: {}。何も変更されていません。
 
 Shelf {} is available.
-シェルフ {} を利用できます。
+Shelf {} を利用できます。
 
 Shelf {} is installed.
-シェルフ {} をインストールしました。
+Shelf {} をインストールしました。
 
 Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
 Shelf {} はそのリリース用です。お使いの Olo はソースからビルドされているため、Shelf では判別できません。そのリリースがないと、Shelf が正しく動作しないことがあります。
@@ -106,7 +103,7 @@ the new version didn’t start on this computer
 新しいバージョンがこのコンピュータで起動しませんでした
 
 There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
-Olo {} 用のシェルフはまだありません。お使いのシェルフは Olo {} 用です。
+Olo {} 用の Shelf はまだありません。お使いの Shelf は Olo {} 用です。
 
 Tilt Other Apps’ Icons
 その他のアプリのアイコンを傾ける
@@ -115,4 +112,4 @@ What’s New
 新機能
 
 You have the newest Shelf for your Olo ({}).
-お使いの Olo 用の最新のシェルフです ({})。
+お使いの Olo 用の最新の Shelf です ({})。

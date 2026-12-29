@@ -453,9 +453,11 @@ choices behind it.
   catalog for the language Olo is set to (`shelf/words/CODE.txt`, in the
   format of Olo's catalogs, built into the program), and hands any other
   word to the kit's `words::of`, which finds it in Olo's catalogs. A new
-  word goes into all 12 catalogs. `words::tests` reads the code for the
-  words handed over that way and fails for any word that neither the
-  Shelf's catalog nor Olo's has in some language, and for a catalog
+  word goes into all 12 catalogs. The app's name isn't translated: it is
+  Shelf in every language, also within a sentence. `words::tests` reads
+  the code for the words handed over that way and fails for any word that
+  neither the Shelf's catalog nor Olo's has in some language, for a
+  translation without the name where the English has it, and for a catalog
   entry the Shelf no longer shows. To see the Shelf in a language, start
   it with `OLO_LANGUAGE=nl` (in a test desktop: `tsession run NAME
   OLO_LANGUAGE=nl shelf`). Values for agents ("running", "kept") stay

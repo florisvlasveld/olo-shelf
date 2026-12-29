@@ -25,7 +25,7 @@ Does your Olo include release {}?
 क्या आपके Olo में रिलीज़ {} शामिल है?
 
 Getting Shelf {}… {}%
-शेल्फ़ {} डाउनलोड हो रहा है… {}%
+Shelf {} डाउनलोड हो रहा है… {}%
 
 GitHub couldn’t be reached
 GitHub से संपर्क नहीं हो सका
@@ -40,16 +40,16 @@ Icon Size
 आइकन का आकार
 
 Install Shelf {}
-शेल्फ़ {} इंस्टॉल करें
+Shelf {} इंस्टॉल करें
 
 Installing Shelf {}…
-शेल्फ़ {} इंस्टॉल हो रहा है…
+Shelf {} इंस्टॉल हो रहा है…
 
 it couldn’t write to {}
 {} में लिखा नहीं जा सका
 
 Keep on Shelf
-शेल्फ़ पर रखें
+Shelf में रखें
 
 Magnification
 आवर्धन
@@ -61,31 +61,28 @@ Position on Screen
 स्क्रीन पर स्थिति
 
 Quit Shelf
-शेल्फ़ बंद करें
+Shelf बंद करें
 
 Quit Shelf and start it again.
-शेल्फ़ बंद करके फिर से शुरू करें।
+Shelf बंद करके फिर से शुरू करें।
 
 Remove from Shelf
-शेल्फ़ से हटाएँ
+Shelf से हटाएँ
 
 Remove Spacer
 स्पेसर हटाएँ
 
-Shelf
-शेल्फ़
-
 Shelf couldn’t look for a new version: {}.
-शेल्फ़ नया संस्करण नहीं खोज सका: {}।
+Shelf नया संस्करण नहीं खोज सका: {}।
 
 Shelf {} couldn’t be installed: {}. Nothing was changed.
-शेल्फ़ {} इंस्टॉल नहीं हो सका: {}। कुछ भी बदला नहीं गया।
+Shelf {} इंस्टॉल नहीं हो सका: {}। कुछ भी बदला नहीं गया।
 
 Shelf {} is available.
-शेल्फ़ {} उपलब्ध है।
+Shelf {} उपलब्ध है।
 
 Shelf {} is installed.
-शेल्फ़ {} इंस्टॉल हो गया है।
+Shelf {} इंस्टॉल हो गया है।
 
 Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
 Shelf {} उसी के लिए बना है। Shelf यह पता नहीं लगा सकता, क्योंकि आपका Olo सोर्स कोड से बनाया गया है। उस रिलीज़ के बिना Shelf शायद ठीक से काम न करे।
@@ -106,7 +103,7 @@ the new version didn’t start on this computer
 नया संस्करण इस कंप्यूटर पर शुरू नहीं हुआ
 
 There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
-Olo {} के लिए अभी कोई शेल्फ़ नहीं है। आपका शेल्फ़ Olo {} के लिए बना है।
+Olo {} के लिए अभी कोई Shelf नहीं है। आपका Shelf Olo {} के लिए बना है।
 
 Tilt Other Apps’ Icons
 दूसरे ऐप के आइकन तिरछे करें
@@ -115,4 +112,4 @@ What’s New
 नया क्या है
 
 You have the newest Shelf for your Olo ({}).
-आपके पास अपने Olo के लिए सबसे नया शेल्फ़ है ({})।
+आपके पास अपने Olo के लिए सबसे नया Shelf है ({})।

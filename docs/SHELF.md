@@ -226,6 +226,7 @@ Each icon:
   The words the Shelf shares with Olo's own programs (Quit, New Window,
   Open in Tracker) come out of Olo's catalogs, and its own words (Keep on
   Shelf, Magnification) out of catalogs of its own (HACKING.md, Words).
+  Its name is Shelf in every language.
 
 ## Where the code goes
 

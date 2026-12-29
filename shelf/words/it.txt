@@ -25,7 +25,7 @@ Does your Olo include release {}?
 Il tuo Olo include la versione {}?
 
 Getting Shelf {}… {}%
-Download di Mensola {}… {}%
+Download di Shelf {}… {}%
 
 GitHub couldn’t be reached
 GitHub non è raggiungibile
@@ -40,16 +40,16 @@ Icon Size
 Dimensione icone
 
 Install Shelf {}
-Installa Mensola {}
+Installa Shelf {}
 
 Installing Shelf {}…
-Installazione di Mensola {}…
+Installazione di Shelf {}…
 
 it couldn’t write to {}
 impossibile scrivere in {}
 
 Keep on Shelf
-Mantieni sulla Mensola
+Mantieni in Shelf
 
 Magnification
 Ingrandimento
@@ -61,31 +61,28 @@ Position on Screen
 Posizione sullo schermo
 
 Quit Shelf
-Esci dalla Mensola
+Esci da Shelf
 
 Quit Shelf and start it again.
-Esci dalla Mensola e riaprila.
+Esci da Shelf e riaprilo.
 
 Remove from Shelf
-Rimuovi dalla Mensola
+Rimuovi da Shelf
 
 Remove Spacer
 Rimuovi spaziatore
 
-Shelf
-Mensola
-
 Shelf couldn’t look for a new version: {}.
-La Mensola non ha potuto cercare una nuova versione: {}.
+Shelf non ha potuto cercare una nuova versione: {}.
 
 Shelf {} couldn’t be installed: {}. Nothing was changed.
-Impossibile installare Mensola {}: {}. Non è stato modificato nulla.
+Impossibile installare Shelf {}: {}. Non è stato modificato nulla.
 
 Shelf {} is available.
-Mensola {} è disponibile.
+Shelf {} è disponibile.
 
 Shelf {} is installed.
-Mensola {} è installata.
+Shelf {} è installato.
 
 Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
 Shelf {} è fatto per quella versione. Shelf non può saperlo, perché il tuo Olo è stato compilato dal codice sorgente. Senza quella versione, Shelf potrebbe non funzionare correttamente.
@@ -106,7 +103,7 @@ the new version didn’t start on this computer
 la nuova versione non si è avviata su questo computer
 
 There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
-Non c’è ancora una Mensola per Olo {}. Quella che hai è stata creata per Olo {}.
+Non c’è ancora uno Shelf per Olo {}. Quello che hai è stato creato per Olo {}.
 
 Tilt Other Apps’ Icons
 Inclina le icone delle altre applicazioni
@@ -115,4 +112,4 @@ What’s New
 Novità
 
 You have the newest Shelf for your Olo ({}).
-Hai la Mensola più recente per il tuo Olo ({}).
+Hai lo Shelf più recente per il tuo Olo ({}).

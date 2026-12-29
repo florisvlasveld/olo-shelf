@@ -25,7 +25,7 @@ Does your Olo include release {}?
 Ваш Olo включает выпуск {}?
 
 Getting Shelf {}… {}%
-Загрузка Полки {}… {} %
+Загрузка Shelf {}… {} %
 
 GitHub couldn’t be reached
 GitHub недоступен
@@ -40,16 +40,16 @@ Icon Size
 Размер значков
 
 Install Shelf {}
-Установить Полку {}
+Установить Shelf {}
 
 Installing Shelf {}…
-Установка Полки {}…
+Установка Shelf {}…
 
 it couldn’t write to {}
 не удалось записать в {}
 
 Keep on Shelf
-Оставить на Полке
+Оставить в Shelf
 
 Magnification
 Увеличение
@@ -61,31 +61,28 @@ Position on Screen
 Положение на экране
 
 Quit Shelf
-Завершить Полку
+Завершить Shelf
 
 Quit Shelf and start it again.
-Завершите Полку и запустите её снова.
+Завершите Shelf и запустите его снова.
 
 Remove from Shelf
-Убрать с Полки
+Убрать из Shelf
 
 Remove Spacer
 Удалить промежуток
 
-Shelf
-Полка
-
 Shelf couldn’t look for a new version: {}.
-Полке не удалось проверить наличие новой версии: {}.
+Shelf не удалось проверить наличие новой версии: {}.
 
 Shelf {} couldn’t be installed: {}. Nothing was changed.
-Не удалось установить Полку {}: {}. Ничего не изменено.
+Не удалось установить Shelf {}: {}. Ничего не изменено.
 
 Shelf {} is available.
-Доступна Полка {}.
+Доступен Shelf {}.
 
 Shelf {} is installed.
-Полка {} установлена.
+Shelf {} установлен.
 
 Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
 Shelf {} сделан для него. Shelf не может это определить, потому что ваш Olo собран из исходного кода. Без этого выпуска Shelf может работать неправильно.
@@ -106,7 +103,7 @@ the new version didn’t start on this computer
 новая версия не запустилась на этом компьютере
 
 There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
-Для Olo {} Полки пока нет. Ваша сделана для Olo {}.
+Для Olo {} пока нет Shelf. Ваш сделан для Olo {}.
 
 Tilt Other Apps’ Icons
 Наклонять значки других приложений
@@ -115,4 +112,4 @@ What’s New
 Что нового
 
 You have the newest Shelf for your Olo ({}).
-У вас самая новая Полка для вашего Olo ({}).
+У вас самый новый Shelf для вашего Olo ({}).

@@ -25,7 +25,7 @@ Does your Olo include release {}?
 Votre Olo contient-il la version {} ?
 
 Getting Shelf {}… {}%
-Téléchargement d’Étagère {}… {} %
+Téléchargement de Shelf {}… {} %
 
 GitHub couldn’t be reached
 GitHub est injoignable
@@ -40,16 +40,16 @@ Icon Size
 Taille des icônes
 
 Install Shelf {}
-Installer Étagère {}
+Installer Shelf {}
 
 Installing Shelf {}…
-Installation d’Étagère {}…
+Installation de Shelf {}…
 
 it couldn’t write to {}
 impossible d’écrire dans {}
 
 Keep on Shelf
-Garder sur l’Étagère
+Garder dans Shelf
 
 Magnification
 Agrandissement
@@ -61,31 +61,28 @@ Position on Screen
 Position à l’écran
 
 Quit Shelf
-Quitter l’Étagère
+Quitter Shelf
 
 Quit Shelf and start it again.
-Quittez l’Étagère et rouvrez-la.
+Quittez Shelf et rouvrez-le.
 
 Remove from Shelf
-Retirer de l’Étagère
+Retirer de Shelf
 
 Remove Spacer
 Supprimer l’espace
 
-Shelf
-Étagère
-
 Shelf couldn’t look for a new version: {}.
-L’Étagère n’a pas pu rechercher de nouvelle version : {}.
+Shelf n’a pas pu rechercher de nouvelle version : {}.
 
 Shelf {} couldn’t be installed: {}. Nothing was changed.
-Étagère {} n’a pas pu être installée : {}. Rien n’a été modifié.
+Shelf {} n’a pas pu être installé : {}. Rien n’a été modifié.
 
 Shelf {} is available.
-Étagère {} est disponible.
+Shelf {} est disponible.
 
 Shelf {} is installed.
-Étagère {} est installée.
+Shelf {} est installé.
 
 Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
 Shelf {} est conçu pour cette version. Shelf ne peut pas le savoir, car votre Olo a été compilé à partir du code source. Sans cette version, Shelf risque de ne pas fonctionner correctement.
@@ -106,7 +103,7 @@ the new version didn’t start on this computer
 la nouvelle version n’a pas démarré sur cet ordinateur
 
 There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
-Il n’y a pas encore d’Étagère pour Olo {}. La vôtre a été conçue pour Olo {}.
+Il n’y a pas encore de Shelf pour Olo {}. Le vôtre a été conçu pour Olo {}.
 
 Tilt Other Apps’ Icons
 Incliner les icônes des autres applications
@@ -115,4 +112,4 @@ What’s New
 Nouveautés
 
 You have the newest Shelf for your Olo ({}).
-Vous avez la dernière Étagère pour votre Olo ({}).
+Vous avez la dernière version de Shelf pour votre Olo ({}).

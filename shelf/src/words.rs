@@ -116,10 +116,12 @@ mod tests {
             // (Olo's catalog as the release it's built against has it, in
             // the checkout the crate is built in.)
             let olo = std::fs::read_to_string(dir.join("../../data/words").join(format!("{}.txt", language.code))).map(|t| read(t.leak())).unwrap_or_default();
+            let named: Vec<&str> = own.iter().filter(|(english, said)| english.contains("Shelf") && !said.contains("Shelf")).map(|(english, _)| *english).collect();
+            assert!(named.is_empty(), "{}: the app is called Shelf in every language, not so in {named:?}", language.code);
             let mut missing: Vec<&str> = shown.iter().map(String::as_str).filter(|w| !own.contains_key(w) && olo.get(w).is_none_or(|s| s.is_empty())).collect();
+            missing.extend(olos.iter().map(String::as_str).filter(|w| olo.get(w).is_none_or(|s| s.is_empty())));
             missing.sort();
             assert!(missing.is_empty(), "{}: no translation of {missing:?}", language.code);
-            missing.extend(olos.iter().map(String::as_str).filter(|w| olo.get(w).is_none_or(|s| s.is_empty())));
             let mut unshown: Vec<&str> = own.keys().copied().filter(|w| !shown.contains(*w)).collect();
             unshown.sort();
             assert!(unshown.is_empty(), "{}: words the Shelf no longer shows: {unshown:?}", language.code);

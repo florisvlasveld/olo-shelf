@@ -335,7 +335,7 @@ impl Teller {
         let labels: Vec<&str> = labels.iter().map(AsRef::as_ref).collect();
         // (None: closed from its tab, which is no answer.)
         let ask = self.ask.clone();
-        self.alert = Some(open_app_alert(&words::of("Shelf"), icon, message, &labels, move |chosen| {
+        self.alert = Some(open_app_alert("Shelf", icon, message, &labels, move |chosen| {
             _ = match chosen.and_then(|b| buttons.get(b)) {
                 Some(Button::Install(r)) => ask.send(Ask::Install(*r)),
                 Some(Button::Sure(r)) => ask.send(Ask::Sure(*r)),

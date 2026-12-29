@@ -25,7 +25,7 @@ Does your Olo include release {}?
 Enthält Ihr Olo die Version {}?
 
 Getting Shelf {}… {}%
-Regal {} wird geladen… {} %
+Shelf {} wird geladen… {} %
 
 GitHub couldn’t be reached
 GitHub war nicht erreichbar
@@ -40,16 +40,16 @@ Icon Size
 Symbolgröße
 
 Install Shelf {}
-Regal {} installieren
+Shelf {} installieren
 
 Installing Shelf {}…
-Regal {} wird installiert…
+Shelf {} wird installiert…
 
 it couldn’t write to {}
 in {} konnte nicht geschrieben werden
 
 Keep on Shelf
-Im Regal behalten
+In Shelf behalten
 
 Magnification
 Vergrößerung
@@ -61,31 +61,28 @@ Position on Screen
 Position auf dem Bildschirm
 
 Quit Shelf
-Regal beenden
+Shelf beenden
 
 Quit Shelf and start it again.
-Beenden Sie das Regal und starten Sie es neu.
+Beenden Sie Shelf und starten Sie es neu.
 
 Remove from Shelf
-Aus dem Regal entfernen
+Aus Shelf entfernen
 
 Remove Spacer
 Abstandhalter entfernen
 
-Shelf
-Regal
-
 Shelf couldn’t look for a new version: {}.
-Das Regal konnte nicht nach einer neuen Version suchen: {}.
+Shelf konnte nicht nach einer neuen Version suchen: {}.
 
 Shelf {} couldn’t be installed: {}. Nothing was changed.
-Regal {} konnte nicht installiert werden: {}. Es wurde nichts geändert.
+Shelf {} konnte nicht installiert werden: {}. Es wurde nichts geändert.
 
 Shelf {} is available.
-Regal {} ist verfügbar.
+Shelf {} ist verfügbar.
 
 Shelf {} is installed.
-Regal {} ist installiert.
+Shelf {} ist installiert.
 
 Shelf {} is made for it. Shelf can’t tell, because your Olo was built from source. Without that release, Shelf may not work properly.
 Shelf {} ist dafür gemacht. Shelf kann das nicht erkennen, weil Ihr Olo aus dem Quellcode gebaut wurde. Ohne diese Version funktioniert Shelf möglicherweise nicht richtig.
@@ -106,7 +103,7 @@ the new version didn’t start on this computer
 die neue Version startete auf diesem Computer nicht
 
 There is no Shelf for Olo {} yet. The one you have was made for Olo {}.
-Für Olo {} gibt es noch kein Regal. Ihres wurde für Olo {} gemacht.
+Für Olo {} gibt es noch kein Shelf. Ihres wurde für Olo {} gemacht.
 
 Tilt Other Apps’ Icons
 Symbole anderer Programme neigen
@@ -115,4 +112,4 @@ What’s New
 Neuerungen
 
 You have the newest Shelf for your Olo ({}).
-Sie haben das neueste Regal für Ihr Olo ({}).
+Sie haben das neueste Shelf für Ihr Olo ({}).
