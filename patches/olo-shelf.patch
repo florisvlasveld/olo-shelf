@@ -100,7 +100,7 @@ index 664013553..3f6b4ac23 100644
      /// Window `options` showing the view `build` makes, drawn in every
      /// look at every scale: what's wrong with it, if anything.
      pub fn window<V: View>(&mut self, options: &WindowOptions, build: impl Fn(&mut Cx<V>) -> V + Clone + Send + 'static) -> Vec<Found> {
-@@ -319,7 +330,8 @@ impl Lint {
+@@ -319,5 +330,6 @@ impl Lint {
              crate::theme::set_palette(palette.clone());
              let dark = palette.mode != olo_theme::ThemeMode::Light;
              let window = crate::open_window(options.clone(), build.clone());
@@ -108,8 +108,6 @@ index 664013553..3f6b4ac23 100644
 +            let more: &[f32] = if self.fractional { &[1.25, 1.75] } else { &[] };
 +            for &scale in SCALES.iter().chain(more) {
                  on(&window, move |cx| cx.set_headless_scale(scale));
-                 until(&window, move |cx| cx.scale_factor() == scale);
-                 settle(&window);
 @@ -369,6 +381,7 @@ impl Lint {
          }
          self.room = 0.0;
