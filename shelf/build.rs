@@ -11,6 +11,9 @@
 //!   keeps its icons at rest under app_server's keyboard hints
 //!   (`ShelfView::read`). Without it, the icons magnify under the
 //!   letters, as they did before.
+//! - `olo_reduce_motion` when Preferences ▸ Appearance has Reduce motion
+//!   (`olo_kit::reduce_motion`, Olo v2026.12.29). The Shelf's `still` goes
+//!   by it.
 
 fn main() {
     let kit = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../crates");
@@ -24,4 +27,5 @@ fn main() {
     };
     has("kit-base/src/tracker.rs", "pub fn empty_trash(", "olo_tracker_trash");
     has("kit/src/agent.rs", "pub fn tree_from(", "olo_tree_from");
+    has("interface/src/platform.rs", "pub fn reduce_motion(", "olo_reduce_motion");
 }

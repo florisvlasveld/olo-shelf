@@ -358,6 +358,12 @@ choices behind it.
   keeps it out too.
 - **Keyboard hints.** Control pressed twice letters what can be
   clicked. app_server reads each icon's place from the Shelf's tree
+- **Reduce motion** (Preferences ▸ Appearance, Olo v2026.12.29 and later;
+  `still` in `view.rs`, `olo_reduce_motion` in `build.rs`). While it is
+  on, the Shelf is out or hidden at once, whatever its Animation says, and
+  its icons take their size at once. A starting app's dot stands still at
+  half its strength. The icons under the pointer are still magnified: the
+  person chose that, and it follows the pointer.
   once, when Control is let go the first time, and draws the letters
   there until they close, so a letter shown over a magnified icon would
   stay where that icon was. With an Olo whose kit tells a window that

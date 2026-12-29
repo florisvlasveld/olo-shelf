@@ -126,6 +126,16 @@ pub struct FolderFile {
     icon: &'static str,
 }
 
+/// Whether nothing is to move by itself: Reduce motion in Preferences ▸
+/// Appearance, of Olo v2026.12.29 and later. What follows the pointer still
+/// does, as the icons under it do.
+fn still() -> bool {
+    #[cfg(olo_reduce_motion)]
+    return olo_kit::reduce_motion();
+    #[cfg(not(olo_reduce_motion))]
+    false
+}
+
 /// A value easing from one to another on the windows' clock
 /// (`olo_kit::moment_now`, `Painter::moment`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -142,7 +152,7 @@ impl Ease {
     }
 
     fn value(&self, now: Duration) -> f32 {
-        if self.took.is_zero() || now >= self.at + self.took {
+        if self.took.is_zero() || now >= self.at + self.took || still() {
             return self.to;
         }
         let t = (now.saturating_sub(self.at).as_secs_f32() / self.took.as_secs_f32()).clamp(0.0, 1.0);
@@ -152,7 +162,7 @@ impl Ease {
     }
 
     fn moving(&self, now: Duration) -> bool {
-        !self.took.is_zero() && now < self.at + self.took && self.from != self.to
+        !self.took.is_zero() && now < self.at + self.took && self.from != self.to && !still()
     }
 
     /// Toward `to` from where it is now, taking `took`.
@@ -1800,11 +1810,14 @@ impl Scene {
         // Running: a dot between it and the screen's edge, in the panel's
         // ink, in the quieter ink when all its windows are minimized
         // (never green: health's). Starting: the same dot, pulsing until
-        // a window shows. (The icon isn't faded: in Olo a faded icon is
-        // disabled, broken or hidden.)
+        // a window shows (steady, half as strong, where nothing is to
+        // move). (The icon isn't faded: in Olo a faded icon is disabled,
+        // broken or hidden.)
         if tile.running() || tile.starting {
             let mut ink = if tile.hidden { style::secondary_text(&p) } else { c(p.panel_text) };
-            if tile.starting {
+            if tile.starting && still() {
+                ink = ink.opacity(0.5);
+            } else if tile.starting {
                 let wave = 0.5 - 0.5 * (style::turned(g, PULSE) * std::f32::consts::TAU).cos();
                 ink = ink.opacity(0.15 + 0.85 * wave);
                 g.paint_again_within(1.0 / 30.0);

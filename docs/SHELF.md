@@ -209,7 +209,8 @@ Each icon:
 - **Nothing at rest.** The Shelf wakes only for window events, the
   pointer and drags, and once an hour to see whether its daily look for a
   newer release of itself is due. It runs no other timers while idle, and
-  animations run only while something moves.
+  animations run only while something moves. With Reduce motion on in
+  Preferences, nothing slides or pulses.
 - **Pixel-perfect** in light, dark and night at 1×, 1.5× and 2× (and
   1.25× and 1.75×, since icon drawing depends on the scale): colours
   from the palette, spacing from `metrics`, text through `style`.
