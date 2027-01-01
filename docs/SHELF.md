@@ -239,9 +239,8 @@ Each icon:
   `apps/shelf`, where Olo's workspace picks it up through its `apps/*`
   glob.
 - `patches/olo-shelf.patch`, for what the Shelf can't reach from outside
-  Olo's crates: `olo_interface::moment_now`, `tip::hover_above` and
-  `tip::hover_beside`, `olo_kit::review::panel`, `Lint::fractional`, and
-  `launchers::read` and `open_path` made public.
+  Olo's crates: `olo_interface::moment_now`, `olo_kit::review::panel`,
+  `Lint::fractional`, and `launchers::read` and `open_path` made public.
 - `patches/input-region.patch`: `WindowCx::set_input_region` as Olo's
   `main` has it (pull request #65), applied only to a release without it.
 - `shelf/build.rs` looks for `olo_kit::tracker::trash` (pull request #66)
