@@ -39,10 +39,9 @@ What the Shelf needs from Olo that a release doesn't offer is in two
 patches, kept small so that a new release rarely breaks them:
 
 - `patches/olo-shelf.patch`: `olo_interface::moment_now`,
-  `tip::hover_above` and `tip::hover_beside`, `olo_kit::review::panel`,
-  `Lint::fractional`, and `launchers::read` and `open_path` made
-  public. Only library code built into the Shelf: Olo's own programs
-  stay as the release has them.
+  `olo_kit::review::panel`, `Lint::fractional`, and `launchers::read`
+  and `open_path` made public. Only library code built into the Shelf:
+  Olo's own programs stay as the release has them.
 - `patches/input-region.patch`: `WindowCx::set_input_region`, as Olo's
   `main` has it since pull request #65. `tools/build` applies it only
   to a release without it; drop it once every release the Shelf is
@@ -243,7 +242,7 @@ choices behind it.
   points, from a bitmap made at exactly that size and asked for ahead
   (`ask_bitmaps`). While one is being made the icon is drawn at its rest
   size, never scaled. Tips go above the icons along the bottom and
-  beside them on a side (`tip::hover_beside`), over the icon as it is
+  beside them on a side (`ShelfView::tip`), over the icon as it is
   magnified with the pointer on its middle (`layout::tip_spot`), so the
   tip doesn't move as the pointer crosses the icon. When the icons move
   under a still pointer (an app starting or quitting, the edge's length

@@ -1,5 +1,5 @@
 diff --git a/crates/folder-view/src/launchers.rs b/crates/folder-view/src/launchers.rs
-index ee28940ae..f9c8fb84b 100644
+index 324acae87..e2441df0a 100644
 --- a/crates/folder-view/src/launchers.rs
 +++ b/crates/folder-view/src/launchers.rs
 @@ -52,8 +52,8 @@ thread_local! {
@@ -31,23 +31,23 @@ index ee28940ae..f9c8fb84b 100644
  /// once when Olo can vouch for it (`olo_xdg::launcher::Launch::trusted`).
  /// Otherwise the person is shown exactly what runs and asked first. One
 diff --git a/crates/interface/src/lib.rs b/crates/interface/src/lib.rs
-index b3433e621..2f29337fd 100644
+index 4f926cf49..59e4dfe11 100644
 --- a/crates/interface/src/lib.rs
 +++ b/crates/interface/src/lib.rs
-@@ -82,7 +82,7 @@ pub use text_system::*;
+@@ -99,7 +99,7 @@ pub use text_system::*;
  pub use tree::{DISABLED_OPACITY, Measuring};
  pub use util::FluentBuilder;
  pub use view::{AnyChild, Child, Cx, Doer, Invalidator, TextInput, View, ViewRef};
--pub use window::{LocalWindow, NodeRef, WindowCx, holds_until, scale_factor, thread_text_system, viewport_size, with_window_on};
-+pub use window::{LocalWindow, NodeRef, WindowCx, holds_until, moment_now, scale_factor, thread_text_system, viewport_size, with_window_on};
+-pub use window::{ControlColors, LocalWindow, NodeRef, WindowCx, control_colors, holds_until, scale_factor, thread_text_system, viewport_size, with_window_on};
++pub use window::{ControlColors, LocalWindow, NodeRef, WindowCx, control_colors, holds_until, moment_now, scale_factor, thread_text_system, viewport_size, with_window_on};
  pub use yuv::{YuvFrame, YuvMatrix, YuvMemory};
  
  pub use olo_app as app_kit;
 diff --git a/crates/interface/src/window.rs b/crates/interface/src/window.rs
-index b0efa316f..f724b69e2 100644
+index fe73e81e4..fc631714d 100644
 --- a/crates/interface/src/window.rs
 +++ b/crates/interface/src/window.rs
-@@ -520,6 +520,14 @@ fn clocks_began() -> Instant {
+@@ -634,6 +634,14 @@ fn clocks_began() -> Instant {
      *BEGAN.get_or_init(Instant::now)
  }
  
@@ -63,10 +63,10 @@ index b0efa316f..f724b69e2 100644
      fn new() -> Clock {
          let moment = clocks_began().elapsed();
 diff --git a/crates/kit/src/lint.rs b/crates/kit/src/lint.rs
-index 664013553..3f6b4ac23 100644
+index 4d9574375..2111f59f7 100644
 --- a/crates/kit/src/lint.rs
 +++ b/crates/kit/src/lint.rs
-@@ -143,6 +143,8 @@ pub struct Lint {
+@@ -209,6 +209,8 @@ pub struct Lint {
      room: f32,
      /// The next window is to stay as tall as it opens (`Lint::keeps_size`).
      held: bool,
@@ -75,16 +75,16 @@ index 664013553..3f6b4ac23 100644
      /// Tabs it has clicked to look at their pages (`Lint::tabs_clicked`).
      clicked: usize,
      _one: MutexGuard<'static, ()>,
-@@ -279,7 +281,7 @@ fn check<V: View>(window: &WindowHandle<V>, dark: bool) -> (Vec<(String, String)
- impl Lint {
-     pub fn new() -> Self {
+@@ -768,7 +770,7 @@ impl Lint {
          program();
--        Lint { room: 0.0, held: false, clicked: 0, _one: ONE.lock().unwrap_or_else(|e| e.into_inner()) }
-+        Lint { room: 0.0, held: false, fractional: false, clicked: 0, _one: ONE.lock().unwrap_or_else(|e| e.into_inner()) }
+         let one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+         *CLEANUP.lock().unwrap_or_else(|e| e.into_inner()) = Some(Vec::new());
+-        Lint { room: 0.0, held: false, clicked: 0, _one: one }
++        Lint { room: 0.0, held: false, fractional: false, clicked: 0, _one: one }
      }
  
      /// How many tabs it has clicked so far, to look at their pages: none
-@@ -311,6 +313,15 @@ impl Lint {
+@@ -800,6 +802,15 @@ impl Lint {
          self
      }
  
@@ -100,7 +100,7 @@ index 664013553..3f6b4ac23 100644
      /// Window `options` showing the view `build` makes, drawn in every
      /// look at every scale: what's wrong with it, if anything.
      pub fn window<V: View>(&mut self, options: &WindowOptions, build: impl Fn(&mut Cx<V>) -> V + Clone + Send + 'static) -> Vec<Found> {
-@@ -319,5 +330,6 @@ impl Lint {
+@@ -808,7 +819,8 @@ impl Lint {
              crate::theme::set_palette(palette.clone());
              let dark = palette.mode != olo_theme::ThemeMode::Light;
              let window = crate::open_window(options.clone(), build.clone());
@@ -108,7 +108,9 @@ index 664013553..3f6b4ac23 100644
 +            let more: &[f32] = if self.fractional { &[1.25, 1.75] } else { &[] };
 +            for &scale in SCALES.iter().chain(more) {
                  on(&window, move |cx| cx.set_headless_scale(scale));
-@@ -369,6 +381,7 @@ impl Lint {
+                 let ready = until(&window, Instant::now() + DRAWN_GUARD, move |cx| cx.scale_factor() == scale);
+                 assert!(ready.expect("the window closed while setting its scale"), "hit the hang guard waiting for the window to take {scale}×");
+@@ -857,6 +869,7 @@ impl Lint {
          }
          self.room = 0.0;
          self.held = false;
@@ -117,10 +119,10 @@ index 664013553..3f6b4ac23 100644
      }
  
 diff --git a/crates/kit/src/review.rs b/crates/kit/src/review.rs
-index 98210dd22..69f929f3a 100644
+index 079f7732d..eba974cce 100644
 --- a/crates/kit/src/review.rs
 +++ b/crates/kit/src/review.rs
-@@ -93,6 +93,25 @@ pub(crate) fn fill(g: &mut Painter, b: Bounds<Pixels>) {
+@@ -119,6 +119,25 @@ pub(crate) fn fill(g: &mut Painter, b: Bounds<Pixels>, color: olo_interface::Hsl
      });
  }
  
@@ -146,41 +148,3 @@ index 98210dd22..69f929f3a 100644
  /// An opaque gradient filling `b`.
  pub(crate) fn gradient(g: &mut Painter, b: Bounds<Pixels>) {
      if !recording(g) {
-diff --git a/crates/kit/src/tip.rs b/crates/kit/src/tip.rs
-index d5d2cedeb..8d9a8b3e3 100644
---- a/crates/kit/src/tip.rs
-+++ b/crates/kit/src/tip.rs
-@@ -330,6 +330,33 @@ pub fn hover(cx: &mut WindowCx, key: impl Into<SharedString>, text: impl Into<Sh
-     hover_body(cx, key.into(), Body::text(crate::words::of(text)), anchor, Place { at: anchor, side: TipPlace::Below, rests: false }, hovered);
- }
- 
-+/// [`hover`] for something drawn by hand at a screen's foot (the Shelf's
-+/// icons): the tip opens above `anchor`, centred on it, as wide as its
-+/// words need.
-+pub fn hover_above(cx: &mut WindowCx, key: impl Into<SharedString>, text: impl Into<SharedString>, anchor: Bounds<Pixels>, hovered: bool) {
-+    let text = crate::words::of(text);
-+    let (w, _) = text_size(&text);
-+    // (Above, a tip's left is its anchor's: an anchor as wide as the tip,
-+    // centred on what it's about, centres it.)
-+    let left = (f32::from(anchor.center().x) - w / 2.0).round();
-+    let at = Bounds { origin: olo_interface::point(px(left), anchor.top()), size: olo_interface::size(px(w), anchor.size.height) };
-+    hover_body(cx, key.into(), Body::text(text), at, Place { at, side: TipPlace::Above, rests: false }, hovered);
-+}
-+
-+/// [`hover_above`] for something drawn by hand along a screen's side
-+/// (the Shelf's icons on the left or the right): the tip opens at `side`
-+/// ([`TipPlace::Left`] or [`TipPlace::Right`]) of `anchor`, its middle
-+/// level with the anchor's.
-+pub fn hover_beside(cx: &mut WindowCx, key: impl Into<SharedString>, text: impl Into<SharedString>, anchor: Bounds<Pixels>, side: TipPlace, hovered: bool) {
-+    let text = crate::words::of(text);
-+    let (_, h) = text_size(&text);
-+    // (Beside, a tip's top is its anchor's: an anchor as tall as the tip,
-+    // centred on what it's about, centres it.)
-+    let top = (f32::from(anchor.center().y) - h / 2.0).round();
-+    let at = Bounds { origin: olo_interface::point(anchor.left(), px(top)), size: olo_interface::size(anchor.size.width, px(h)) };
-+    hover_body(cx, key.into(), Body::text(text), at, Place { at, side, rests: false }, hovered);
-+}
-+
- /// [`hover`], the tip a card: `card` (shared, so it isn't copied as the
- /// widget is drawn again), below the widget. The pointer may move onto
- /// it: it stays while the pointer is on it, and goes once the pointer

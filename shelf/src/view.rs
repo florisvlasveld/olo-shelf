@@ -861,11 +861,22 @@ impl ShelfView {
     /// screen's side of it away from the edge.
     fn tip(&self, cx: &mut Cx<Self>, key: &str, text: String, at: Bounds<Pixels>, on: bool) {
         let key = format!("shelf:{key}");
-        match self.edge {
-            Edge::Bottom => tip::hover_above(cx, key, text, at, on),
-            Edge::Left => tip::hover_beside(cx, key, text, at, TipPlace::Right, on),
-            Edge::Right => tip::hover_beside(cx, key, text, at, TipPlace::Left, on),
-        }
+        // (A tip starts at the left of what it's above, and at the top of
+        // what it's beside. Something as long as the tip, with its middle
+        // on the icon's, centres it there.)
+        let (w, h) = tip::text_size(&text);
+        let (side, near) = match self.edge {
+            Edge::Bottom => {
+                let left = (f32::from(at.center().x) - w / 2.0).round();
+                (TipPlace::Above, Bounds { origin: point(px(left), at.top()), size: size(px(w), at.size.height) })
+            }
+            edge => {
+                let top = (f32::from(at.center().y) - h / 2.0).round();
+                let side = if edge == Edge::Left { TipPlace::Right } else { TipPlace::Left };
+                (side, Bounds { origin: point(at.left(), px(top)), size: size(at.size.width, px(h)) })
+            }
+        };
+        tip::hover_beside(cx, key, text, near, near, side, on);
     }
 
     /// The Shelf's length along its edge.
